@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FDF6E7">
-<title>🌿 숲속 AI 오피스 · 3단계 프로토타입</title>
+<title>🌿 숲속 AI 오피스 · 정원에서 일하고 숲에서 회의</title>
 <style>
 /* ============================================================
    숲속 AI 오피스 · 3단계 (배경 화면 + 캐릭터 대화창) 프로토타입
@@ -448,6 +448,162 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.sheet-open{bottom:calc(min(76dvh,620px) + 14px)}
 
+/* ---------- 무대 말풍선 (캐릭터가 말할 때) ---------- */
+.say{
+  position:absolute;left:50%;bottom:calc(100% + 2px);
+  transform:translateX(-50%) scale(var(--ts,1)) translateY(4px);
+  transform-origin:bottom center;
+  width:max-content;max-width:238px;
+  padding:9px 12px;border-radius:15px;
+  background:rgba(255,253,247,.97);color:var(--ink);
+  font-size:12.5px;font-weight:700;line-height:1.45;
+  white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+  box-shadow:0 8px 20px rgba(110,86,64,.2),inset 0 0 0 1px rgba(255,255,255,.9);
+  opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s;
+  z-index:5;
+}
+.say::after{
+  content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;
+  transform:translateX(-50%) rotate(45deg);background:rgba(255,253,247,.97);
+  box-shadow:2px 2px 4px rgba(110,86,64,.07);
+}
+.char.speaking .say{opacity:1;transform:translateX(-50%) scale(var(--ts,1)) translateY(0)}
+.char.speaking .char-tag{opacity:0}
+.char.speaking .char-breathe img{filter:drop-shadow(0 0 10px rgba(255,226,140,.9)) drop-shadow(0 6px 10px rgba(90,70,50,.16))}
+
+/* 회의실 하이라이트 */
+.halo{
+  position:absolute;width:640px;height:640px;border-radius:50%;
+  transform:translate(-50%,-72%);
+  background:radial-gradient(circle,rgba(255,246,199,.6),rgba(226,244,206,.3) 46%,rgba(226,244,206,0) 71%);
+  opacity:0;transition:opacity .8s;pointer-events:none;z-index:1;
+}
+body.meeting .halo{opacity:1}
+
+/* 무대 위 회의실 버튼 */
+.stage-cta{
+  position:absolute;right:14px;top:14px;
+  display:flex;align-items:center;gap:6px;
+  padding:9px 14px;border-radius:var(--r-pill);
+  background:linear-gradient(160deg,#EAF6DD,#D9EDC8);
+  color:#4F6B3C;font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+  box-shadow:0 8px 20px rgba(96,124,72,.22),inset 0 0 0 1px rgba(255,255,255,.85);
+  transition:transform .15s,box-shadow .2s,filter .2s;
+  z-index:4;
+}
+.stage-cta:hover{transform:translateY(-1px);filter:brightness(1.03);box-shadow:0 12px 26px rgba(96,124,72,.26),inset 0 0 0 1px rgba(255,255,255,.9)}
+.stage-cta:active{transform:scale(.97)}
+
+/* ---------- 대화창 안 구역 이동 ---------- */
+.p-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 16px 10px}
+.p-acts button{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:7px 4px;border-radius:13px;
+  background:rgba(255,255,255,.72);
+  box-shadow:inset 0 0 0 1px var(--line);
+  font-size:11px;font-weight:800;color:var(--ink-soft);
+  transition:background .2s,color .2s,box-shadow .2s,transform .15s;
+}
+.p-acts button small{font-size:9.5px;font-weight:700;color:var(--ink-dim);letter-spacing:0}
+.p-acts button:hover{background:#fff;color:var(--ink)}
+.p-acts button:active{transform:scale(.97)}
+.p-acts button.on{
+  background:var(--tint,#FCE7EC);color:var(--ink);
+  box-shadow:inset 0 0 0 1.5px var(--acc,rgba(120,95,70,.2)),0 3px 10px rgba(120,95,70,.12);
+}
+.p-acts button.on small{color:var(--ink-soft)}
+
+/* ---------- 숲 회의실 패널 ---------- */
+.panel.meet{width:min(442px,calc(100vw - 36px));--acc:#9AC47E;--acc2:#E9C866;--tint:#EAF4DF}
+.m-avatars{display:flex;align-items:center;flex:none;padding-left:7px}
+.m-avatars img{
+  width:36px;height:36px;border-radius:50%;object-fit:contain;object-position:center bottom;padding:3px;
+  margin-left:-13px;box-shadow:0 2px 8px rgba(120,95,70,.18),inset 0 0 0 1px rgba(255,255,255,.9);
+}
+.m-avatars img:nth-child(1){margin-left:0;background:#FCE7EC}
+.m-avatars img:nth-child(2){background:#E3F0FB}
+.m-avatars img:nth-child(3){background:#FCF4DC}
+.meet-setup{padding:2px 16px 12px;display:flex;flex-direction:column;gap:9px}
+.meet-label{margin:0;font-size:11.5px;font-weight:800;color:var(--ink-soft)}
+.meet-form{padding:0}
+.meet-members{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mm-chip{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 4px 7px;border-radius:14px;
+  background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px var(--line);
+  color:var(--ink-dim);
+  transition:background .2s,box-shadow .2s,color .2s,transform .15s;
+}
+.mm-chip img{
+  width:34px;height:34px;border-radius:50%;object-fit:contain;object-position:center bottom;
+  padding:2px;background:rgba(255,255,255,.85);
+  filter:grayscale(.85);opacity:.55;transition:filter .2s,opacity .2s;
+}
+.mm-chip b{font-size:11.5px;font-weight:800;letter-spacing:-.02em}
+.mm-chip small{font-size:8.8px;font-weight:700;letter-spacing:0;white-space:nowrap}
+.mm-chip.on{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(143,191,116,.75),0 3px 10px rgba(120,95,70,.12)}
+.mm-chip.on img{filter:none;opacity:1}
+.mm-chip.on::after{content:"✓";position:absolute;top:4px;right:7px;font-size:10px;font-weight:900;color:#5E8A48}
+.mm-chip:active{transform:scale(.97)}
+.mm-chip:disabled{opacity:.75;cursor:default}
+.meet-topics{display:flex;flex-wrap:wrap;gap:5px}
+.m-topic{
+  padding:6px 10px;border-radius:var(--r-pill);
+  background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px var(--line);
+  font-size:10.5px;font-weight:700;color:var(--ink-soft);
+  transition:background .2s,color .2s,transform .15s;
+}
+.m-topic:hover{background:#fff;color:var(--ink);transform:translateY(-1px)}
+.m-topic:active{transform:translateY(0) scale(.97)}
+.meet-hint{margin:0;font-size:10px;line-height:1.5;font-weight:600;color:var(--ink-dim)}
+.meet .p-log{padding-top:2px;gap:9px}
+.mm{display:flex;gap:8px;align-items:flex-start;animation:pop .3s cubic-bezier(.2,.8,.3,1) both}
+.mm-av{width:28px;height:28px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;background:#FCE7EC;box-shadow:0 1px 5px rgba(120,95,70,.16)}
+.mm-av img{width:116%;height:116%;object-fit:contain;object-position:center bottom;transform:translateY(6%)}
+.mm[data-char="gem"] .mm-av{background:#E3F0FB}
+.mm[data-char="lumi"] .mm-av{background:#FCF4DC}
+.mm-body{min-width:0;display:flex;flex-direction:column;gap:3px;max-width:calc(100% - 38px)}
+.mm-who{font-size:10px;font-weight:800;color:var(--ink-soft);display:flex;align-items:center;gap:4px}
+.mm-who i{font-style:normal;font-weight:700;color:var(--ink-dim);font-size:9.5px}
+.mm-bubble{
+  padding:9px 12px;border-radius:14px;border-top-left-radius:5px;
+  font-size:12.3px;line-height:1.55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+  background:#FCE7EC;color:var(--ink);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.72),0 2px 6px rgba(120,95,70,.06);
+}
+.mm[data-char="gem"] .mm-bubble{background:#E3F0FB}
+.mm[data-char="lumi"] .mm-bubble{background:#FCF4DC}
+.mm.me .mm-bubble{background:#7FA968;color:#fff;border-top-left-radius:14px;border-top-right-radius:5px}
+.mm.typing .mm-bubble{display:flex;gap:4px;align-items:center;padding:13px}
+.mm.typing .mm-bubble i{width:6px;height:6px;border-radius:50%;background:rgba(120,95,70,.45);animation:blink 1.1s infinite}
+.mm.typing .mm-bubble i:nth-child(2){animation-delay:.18s}
+.mm.typing .mm-bubble i:nth-child(3){animation-delay:.36s}
+.minutes{
+  margin:4px 0 2px;padding:12px 13px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,252,240,.97),rgba(240,248,232,.93));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 18px rgba(120,95,70,.12);
+  display:flex;flex-direction:column;gap:7px;animation:pop .35s cubic-bezier(.2,.8,.3,1) both;
+}
+.min-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
+.min-head span{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--ink-dim)}
+.minutes ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.minutes li{display:flex;gap:6px;font-size:11.5px;line-height:1.45;font-weight:700;color:var(--ink-soft)}
+.minutes li b{flex:none;font-size:9.5px;font-weight:800;color:var(--ink);padding:2px 6px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);align-self:flex-start;margin-top:1px}
+.minutes li span{min-width:0}
+.min-topic{font-size:9.5px;font-weight:700;color:var(--ink-dim)}
+.meet-foot{display:flex;gap:7px;padding:8px 16px 12px}
+.meet-foot[hidden],.meet-setup[hidden]{display:none}
+.btn-soft{
+  flex:1;padding:10px 12px;border-radius:var(--r-pill);
+  background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px var(--line);
+  font-size:12px;font-weight:800;color:var(--ink-soft);
+  transition:background .2s,color .2s,transform .15s;
+}
+.btn-soft:hover{background:#fff;color:var(--ink)}
+.btn-soft:active{transform:scale(.98)}
+.btn-soft.primary{background:linear-gradient(180deg,#93BB77,#7FA968);color:#fff;box-shadow:0 5px 14px rgba(107,140,86,.28)}
+
 /* ---------- 모바일 ---------- */
 @media (max-width:760px){
   :root{--bar-h:104px}
@@ -493,6 +649,12 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
     overflow-y:auto;-webkit-overflow-scrolling:touch;
     padding:2px 2px 10px;
   }
+  .stage-cta{right:10px;top:10px;padding:7px 11px;font-size:11.5px}
+  .panel.meet{width:100%;height:min(86dvh,720px)}
+  .m-avatars img{width:32px;height:32px}
+  .meet-setup{padding:0 14px 10px;gap:8px}
+  .meet .p-head{padding:20px 14px 8px}
+  .meet .p-status{margin:0 14px 9px}
   body.overview .legend{display:none}
 }
 @media (prefers-reduced-motion:reduce){
@@ -509,7 +671,7 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
       <span class="brand-mark" aria-hidden="true">🌿</span>
       <div>
         <h1>숲속 AI 오피스</h1>
-        <p>3단계 · 캐릭터를 눌러 말 걸기</p>
+        <p>정원에서 일하고 · 숲에서 회의해요</p>
       </div>
     </div>
 
@@ -521,8 +683,8 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
     </nav>
 
     <div class="sims" aria-label="상태 시뮬레이션">
-      <button data-sim="start" title="타몽은 정원, 젬은 숲, 루미는 연못가로">☀️ 일 시작</button>
-      <button data-sim="routine" title="루틴 업무는 숲에서">🌿 루틴 모드</button>
+      <button data-sim="start" title="셋 다 정원에서 일해요 — 루틴도 단발성도">☀️ 일 시작</button>
+      <button data-sim="meet" title="셋이 숲 회의실로 모여 논의해요">🌿 회의 소집</button>
       <button data-sim="rest" title="셋 다 연못가에서 쉬기">🪷 모두 휴식</button>
     </div>
   </header>
@@ -530,15 +692,17 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
   <main class="stage" id="stage">
     <div class="world" id="world">
       <img class="bg" src="assets/bg.jpg" alt="파스텔 3구역 숲속 오피스 배경" id="bgImg" draggable="false">
+      <div class="halo" style="left:45%;top:40.5%" aria-hidden="true"></div>
       <span class="leaf" style="left:14%;animation-delay:-2s" aria-hidden="true"></span>
       <span class="leaf" style="left:37%;animation-delay:-9s" aria-hidden="true"></span>
       <span class="leaf" style="left:58%;animation-delay:-5s" aria-hidden="true"></span>
       <span class="leaf" style="left:74%;animation-delay:-13s" aria-hidden="true"></span>
       <span class="leaf" style="left:88%;animation-delay:-1s" aria-hidden="true"></span>
 
-      <!-- 캐릭터 3종: 초기 배치 타몽=정원, 젬=숲, 루미=연못가 -->
+      <!-- 캐릭터 3종: 초기 배치 타몽·젬=정원(일하는 중), 루미=연못가(휴식) -->
       <button class="char" data-char="tamong" data-zone="garden" data-name="타몽 팀장"
               style="left:24%;top:68%;--depth:1;--h:200px;--w:211px" aria-label="타몽 팀장에게 말 걸기">
+        <span class="say" aria-hidden="true"></span>
         <span class="char-inner">
           <span class="char-shadow" aria-hidden="true"></span>
           <span class="char-tag">타몽 팀장 <b class="t-zone">🪴</b><i aria-hidden="true"></i></span>
@@ -549,11 +713,12 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
         </span>
       </button>
 
-      <button class="char" data-char="gem" data-zone="forest" data-name="젬"
+      <button class="char" data-char="gem" data-zone="garden" data-name="젬"
               style="left:45%;top:40.5%;--depth:.88;--h:196px;--w:195px" aria-label="젬에게 말 걸기">
+        <span class="say" aria-hidden="true"></span>
         <span class="char-inner">
           <span class="char-shadow" aria-hidden="true"></span>
-          <span class="char-tag">젬 <b class="t-zone">🌿</b><i aria-hidden="true"></i></span>
+          <span class="char-tag">젬 <b class="t-zone">🪴</b><i aria-hidden="true"></i></span>
           <span class="char-hint">말 걸기 💬</span>
           <span class="char-hop"><span class="char-breathe" style="animation-delay:-1.7s">
             <img src="assets/gem.png" alt="파스텔 하늘 슬라임 캐릭터 젬" draggable="false">
@@ -563,6 +728,7 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
 
       <button class="char" data-char="lumi" data-zone="pond" data-name="루미"
               style="left:66%;top:80%;--depth:.97;--h:188px;--w:173px" aria-label="루미에게 말 걸기">
+        <span class="say" aria-hidden="true"></span>
         <span class="char-inner">
           <span class="char-shadow" aria-hidden="true"></span>
           <span class="char-tag">루미 <b class="t-zone">🪷</b><i aria-hidden="true"></i></span>
@@ -576,23 +742,24 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
 
     <div class="stage-overlay">
       <div class="focus-caption" id="focusCaption">
-        <b>🌿 숲속 AI 오피스</b> <span>캐릭터를 눌러 지시해 보세요</span>
+        <b>🌿 숲속 AI 오피스</b> <span>캐릭터에게 일을 맡기거나, 숲에서 회의를 열어 보세요</span>
       </div>
+      <button class="stage-cta" id="meetCta" type="button">🌿 회의실</button>
       <div class="legend" aria-hidden="true">
-        <span>🪴 정원 · 단발성 업무</span>
-        <span>🌿 숲 · 루틴 업무</span>
+        <span>🪴 정원 · 루틴·단발성 업무</span>
+        <span>🌿 숲 · 회의실</span>
         <span>🪷 연못가 · 휴식</span>
       </div>
 
       <div class="zone-cards" id="zoneCards" aria-label="구역 바로가기">
         <button class="z-card" data-zone="garden">
           <span class="z-emoji" style="background:linear-gradient(160deg,#FDE7EC,#F6D6DE)">🪴</span>
-          <span class="z-body"><b>정원 · 단발성 업무</b><span>새로 시킨 일을 처리하는 곳</span></span>
+          <span class="z-body"><b>정원 · 일하는 공간</b><span>루틴이든 단발성이든 여기서 처리해요</span></span>
           <span class="z-who"></span>
         </button>
         <button class="z-card" data-zone="forest">
           <span class="z-emoji" style="background:linear-gradient(160deg,#E7F3DA,#D6EBC7)">🌿</span>
-          <span class="z-body"><b>숲 · 루틴 업무</b><span>매일 돌아가는 루틴을 돌리는 곳</span></span>
+          <span class="z-body"><b>숲 · 회의실</b><span>셋이 모여 같이 논의하는 곳</span></span>
           <span class="z-who"></span>
         </button>
         <button class="z-card" data-zone="pond">
@@ -600,7 +767,7 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
           <span class="z-body"><b>연못가 · 휴식·간식</b><span>간식 먹고 쉬면서 기다리는 곳</span></span>
           <span class="z-who"></span>
         </button>
-        <p class="z-tip">카드를 누르면 그 구역으로 확대돼요 · 캐릭터를 누르면 대화창이 열려요</p>
+        <p class="z-tip">카드를 누르면 그 구역으로 확대돼요 · 숲 카드를 누르면 회의실이 열려요</p>
       </div>
       <div class="dock" id="dock" role="group" aria-label="팀원에게 말 걸기">
         <button class="dock-btn" data-char="tamong" style="--tint:#FCE7EC;--acc:#E58FA1">
@@ -631,7 +798,12 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
   </div>
   <div class="p-status">
     <span class="live" aria-hidden="true"></span>
-    <span id="pStatus">🪴 정원에서 새 업무 처리 중</span>
+    <span id="pStatus">🪴 정원에서 업무 처리 중 (루틴·단발성)</span>
+  </div>
+  <div class="p-acts" id="pActs" role="group" aria-label="위치 이동">
+    <button type="button" data-act="garden">🪴 <b>정원</b><small>업무 지시</small></button>
+    <button type="button" data-act="forest">🌿 <b>숲</b><small>회의실 합류</small></button>
+    <button type="button" data-act="pond">🪷 <b>연못가</b><small>휴식</small></button>
   </div>
   <div class="p-log" id="pLog" aria-live="polite" aria-relevant="additions"></div>
   <div class="p-quick" id="pQuick"></div>
@@ -640,7 +812,54 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
            enterkeyhint="send" aria-label="지시 입력">
     <button class="p-send" type="submit" aria-label="보내기">↑</button>
   </form>
-  <p class="p-note">3단계 데모 응답 · <b>4단계에서 실제 AI·로컬 서버와 연결</b>돼요</p>
+  <p class="p-note">지금은 데모 응답이에요 · <b>다음 단계에서 실제 AI와 연결</b>돼요</p>
+</aside>
+
+<aside class="panel meet" id="meet" role="dialog" aria-modal="false" aria-labelledby="meetTitle">
+  <div class="p-head">
+    <div class="m-avatars" aria-hidden="true">
+      <img src="assets/tamong.png" alt=""><img src="assets/gem.png" alt=""><img src="assets/lumi.png" alt="">
+    </div>
+    <div class="p-id">
+      <h2 id="meetTitle">🌿 숲 회의실</h2>
+      <p id="meetSub">타몽 · 젬 · 루미가 모여 논의해요</p>
+    </div>
+    <button class="p-close" id="meetClose" aria-label="회의실 닫기">✕</button>
+  </div>
+  <div class="p-status">
+    <span class="live" aria-hidden="true"></span>
+    <span id="meetStatus">주제를 정하면 셋이 모여 이야기해요</span>
+  </div>
+
+  <div class="meet-setup" id="meetSetup">
+    <p class="meet-label">함께 볼 멤버 <span id="meetCount">(3명 선택)</span></p>
+    <div class="meet-members" id="meetMembers" role="group" aria-label="회의 참여 멤버">
+      <button class="mm-chip on" type="button" data-member="tamong" aria-pressed="true">
+        <img src="assets/tamong.png" alt=""><b>타몽</b><small>총괄·정리</small>
+      </button>
+      <button class="mm-chip on" type="button" data-member="gem" aria-pressed="true">
+        <img src="assets/gem.png" alt=""><b>젬</b><small>리서치·시각화</small>
+      </button>
+      <button class="mm-chip on" type="button" data-member="lumi" aria-pressed="true">
+        <img src="assets/lumi.png" alt=""><b>루미</b><small>기획·아이디어</small>
+      </button>
+    </div>
+    <p class="meet-label">회의 주제</p>
+    <form class="p-form meet-form" id="meetForm">
+      <input id="meetInput" type="text" placeholder="해결하고 싶은 주제를 적어 주세요" autocomplete="off"
+             enterkeyhint="send" aria-label="회의 주제">
+      <button class="p-send" type="submit" aria-label="회의 시작">↑</button>
+    </form>
+    <div class="meet-topics" id="meetTopics" aria-label="추천 주제"></div>
+    <p class="meet-hint">↑ 를 누르면 선택한 멤버가 숲에 모여 차례로 의견을 나누고, 마지막에 회의록으로 정리해요.</p>
+  </div>
+
+  <div class="p-log meet-log" id="meetLog" aria-live="polite" aria-relevant="additions"></div>
+
+  <div class="meet-foot" id="meetFoot" hidden>
+    <button class="btn-soft" id="meetAgain" type="button">🔁 다른 주제로</button>
+    <button class="btn-soft primary" id="meetDone" type="button">닫기</button>
+  </div>
 </aside>
 
 <div class="scrim" id="scrim"></div>
@@ -659,27 +878,36 @@ body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
 const WORLD = { w: 1672, h: 941 };          // 배경 원본 좌표계
 
 const ZONES = {
-  garden: { key:'garden', name:'정원', emoji:'🪴', sub:'단발성 업무', depth:1.00, x:24,   y:68,   status:'새 업무 처리 중', caption:'새로 시킨 일을 처리하는 곳' },
-  forest: { key:'forest', name:'숲',   emoji:'🌿', sub:'루틴 업무',   depth:0.88, x:45,   y:40.5, status:'루틴 업무 중',    caption:'매일 돌아가는 루틴을 돌리는 곳' },
-  pond:   { key:'pond',   name:'연못가', emoji:'🪷', sub:'휴식·간식',   depth:0.97, x:66,   y:80,   status:'휴식 중',        caption:'간식 먹고 쉬면서 기다리는 곳' }
+  garden: { key:'garden', name:'정원', emoji:'🪴', sub:'루틴·단발성 업무', depth:1.00, x:24,   y:68,   status:'업무 처리 중', caption:'루틴이든 단발성이든 여기서 처리해요' },
+  forest: { key:'forest', name:'숲',   emoji:'🌿', sub:'회의실',        depth:0.88, x:45,   y:40.5, status:'회의 중',     caption:'셋이 모여 같이 논의하는 곳' },
+  pond:   { key:'pond',   name:'연못가', emoji:'🪷', sub:'휴식·간식',   depth:0.97, x:66,   y:80,   status:'휴식 중',      caption:'간식 먹고 쉬면서 기다리는 곳' }
 };
 
 const CHARS = {
   tamong: {
-    key:'tamong', name:'타몽', tag:'타몽 팀장', badge:'팀장', role:'총괄 · 검수',
+    key:'tamong', name:'타몽', tag:'타몽 팀장', badge:'팀장', role:'총괄 · 검수 · 회의 진행',
     img:'assets/tamong.png', h:200, tint:'#FCE7EC', acc:'#E58FA1', acc2:'#F8D9B8',
     zone:'garden', msgs:[],
-    status:{ garden:'새 업무 배정·정리 중', forest:'루틴 점검 중', pond:'잠깐 쉬는 중' },
-    quick:['오늘 체험단 결과 확인해줘','블로그 글 초안 검수 부탁해','매일 아침 루틴 정리해줘','잠깐 쉬어도 돼'],
-    greet:'안녕하세요, 팀장 타몽이에요 🩷 새로 시킨 일은 정원에서, 매일 돌아가는 루틴은 숲에서 챙기고 있어요.\n지금은 3단계 데모라 제 대답은 미리 써 둔 예시예요. 4단계에서 진짜로 일할 수 있어요!',
+    status:{ garden:'업무 정리·검수 중 (루틴·단발성)', forest:'회의 진행 중 (총괄)', pond:'잠깐 쉬는 중' },
+    moveLine:{
+      garden:'정원 테이블로 갈게요. 루틴이든 단발성이든 지시 주시면 바로 정리할게요 🪴',
+      forest:'숲 회의실로 갈게요. 진행은 제가 맡고 회의록까지 정리할게요 🌿',
+      pond:'연못가에서 잠깐 충전하고 올게요. 급한 일 생기면 불러 주세요 🪷'
+    },
+    quick:['오늘 체험단 결과 확인해줘','매일 아침 루틴 정리해줘','셋이 회의해서 정해줘','잠깐 쉬어도 돼'],
+    greet:'안녕하세요, 팀장 타몽이에요 🩷 루틴이든 새로 시킨 일이든 정원에서 처리해요.\n결정할 게 있으면 숲 회의실로 셋이 모여 의논하고, 제가 회의록으로 정리할게요. 지금은 데모 응답이에요!',
     reply:{
       task:[
         '네, 받았어요! ‘{q}’ — 정원 테이블로 가서 순서부터 정리할게요.\n① 범위 확인 ② 초안 만들기 ③ 검수까지 제가 챙길게요 ✅',
-        '‘{q}’ 접수했어요. 단발성 업무라 정원에서 처리할게요. 결과물 나오면 요약해서 보고드릴게요 🪴'
+        '‘{q}’ 접수했어요. 단발성이든 루틴이든 일은 정원에서 처리하고, 결과물 나오면 요약해서 보고드릴게요 🪴'
       ],
       routine:[
-        '‘{q}’ — 이건 매일 도는 일이니까 루틴으로 잡을게요. 숲 방석에서 조용히 돌아가도록 시간대만 정해 주세요 🌿',
-        '루틴으로 등록해 둘게요! 숲에서 매일 같은 시간에 자동으로 돌아가고, 저는 결과만 검수할게요 ✅'
+        '‘{q}’ — 루틴으로 잡을게요. 루틴도 정원에서 돌아가고, 시간대만 정해 주시면 매일 제가 결과를 검수할게요 🪴',
+        '루틴 등록해 둘게요! 정원에서 매일 같은 시간에 자동으로 돌아가고, 이상한 부분만 제가 알려 드릴게요 ✅'
+      ],
+      meet:[
+        '‘{q}’ — 좋아요. 숲 회의실로 셋 다 부를게요. 제가 진행 맡고 끝나면 회의록으로 정리해서 올릴게요 🌿',
+        '회의 안건으로 잡을게요! 숲에 모이면 제가 먼저 순서를 잡고 마지막에 결론까지 정리하겠습니다 🌿'
       ],
       rest:[
         '그럼 저도 연못가에서 잠깐 쉬면서 대기할게요. 급한 일 생기면 바로 부를게요 🪷',
@@ -688,20 +916,29 @@ const CHARS = {
     }
   },
   lumi: {
-    key:'lumi', name:'루미', tag:'루미', badge:'글·기획', role:'무료 한도 소진 · 연못가에서 휴식 중',
+    key:'lumi', name:'루미', tag:'루미', badge:'글·기획', role:'기획 · 아이디어 (무료 플랜 · 평소 휴식)',
     img:'assets/lumi.png', h:188, tint:'#FCF4DC', acc:'#DFC162', acc2:'#F6CFCF',
     zone:'pond', msgs:[],
-    status:{ garden:'글감만 살짝 보는 중', forest:'문장 결 보는 중', pond:'무료 한도 소진 · 간식 타임' },
-    quick:['블로그 제목 5개만 뽑아줘','이번 주 스레드 글감 정리해줘','매일 저녁 글 루틴 등록해줘','같이 연못가에서 쉬자'],
-    greet:'안녕… 루미예요 🌙\n무료 한도가 다 차서 지금은 연못가에서 간식 먹으며 쉬는 중이에요. 그래도 가벼운 아이디어는 같이 굴려 볼 수 있어요!',
+    status:{ garden:'아이디어 메모 중 (한도 아껴서)', forest:'회의에서 한마디 보태는 중', pond:'무료 한도 소진 · 간식 타임' },
+    moveLine:{
+      garden:'정원에 앉아서 메모만 살짝 할게요. 한도 아끼면서요 🌙',
+      forest:'숲으로 갈게요. 한마디만 보태고 빠질게요 ✨',
+      pond:'연못가 돗자리가 제 자리예요. 여기서 쉬고 있을게요 🪷'
+    },
+    quick:['블로그 제목 5개만 뽑아줘','셋이 회의해서 아이디어 모아줘','매일 저녁 글 루틴 등록해줘','같이 연못가에서 쉬자'],
+    greet:'안녕… 루미예요 🌙 무료 한도가 다 차서 평소엔 연못가에서 쉬고 있어요.\n그래도 회의만큼은 가서 한마디 보탤게요. 정원에서 가벼운 메모도 같이 할 수 있어요!',
     reply:{
       task:[
         '앗, ‘{q}’… 지금 무료 한도가 다 차서 제가 길게 쓰긴 어려워요 🥹\n제목이나 방향만 짧게 던져 드릴게요. 본문은 타몽 팀장한테 넘겨도 좋아요!',
         '좋은 주제예요! 다만 지금은 한도가 비어서, 정원 테이블에 앉아 메모만 남겨 둘게요. 초안은 다음 충전 때 바로 쓸게요 🌙'
       ],
       routine:[
-        '글 루틴은 숲에서 돌려 둘게요. 매일 같은 시간에 글감·제목 후보만 쌓아 두고, 마음에 드는 것만 골라 쓰면 돼요 🌿',
-        '‘{q}’ 루틴으로 잡았어요. 숲 방석 자리에서 조용히 돌아가요. 저는 문장 결만 살짝 봐 드릴게요 ✨'
+        '글 루틴도 정원에서 돌려 둘게요. 매일 같은 시간에 글감·제목 후보만 쌓아 두고, 마음에 드는 것만 골라 쓰면 돼요 🪴',
+        '‘{q}’ 루틴으로 잡았어요. 정원 자리에서 조용히 돌아가고, 저는 문장 결만 살짝 봐 드릴게요 ✨'
+      ],
+      meet:[
+        '‘{q}’ — 회의라면 저도 갈게요! 한도 아껴서 아이디어만 짧게 던지고 빠질게요 🌙',
+        '좋아요, 연못가 돗자리 접고 숲으로 갈게요. 제 몫은 가벼운 발상 하나예요 ✨'
       ],
       rest:[
         '네, 저는 연못가 돗자리에서 쉴게요 🪷 한도가 차면 이렇게 쉬는 게 제 일이에요 ㅎㅎ',
@@ -712,18 +949,27 @@ const CHARS = {
   gem: {
     key:'gem', name:'젬', tag:'젬', badge:'리서치·시각화', role:'리서치 · 시각화',
     img:'assets/gem.png', h:196, tint:'#E3F0FB', acc:'#7FB4DE', acc2:'#CFE8F7',
-    zone:'forest', msgs:[],
-    status:{ garden:'자료 모으는 중', forest:'루틴 조사 중', pond:'데이터 정리하며 쉬는 중' },
-    quick:['미리캔버스 인기 아이템 조사해줘','경쟁 블로그 3곳 비교표로 정리해줘','매일 오전 검색 노출 확인해줘','잠깐 쉬어도 돼'],
-    greet:'젬입니다 🔎 리서치·시각화 담당이에요.\n지금은 숲에서 루틴 자료를 정리하고 있었어요. 조사할 주제나 비교해 볼 대상을 주세요.',
+    zone:'garden', msgs:[],
+    status:{ garden:'자료 조사·정리 중 (루틴·단발성)', forest:'회의 리서치 브리핑 중', pond:'데이터 정리하며 쉬는 중' },
+    moveLine:{
+      garden:'정원에서 자료 정리하겠습니다. 루틴과 단발성 둘 다 표로 만들게요 🔎',
+      forest:'회의실로 가서 비교표 준비하겠습니다 📊',
+      pond:'연못가에서 머리 식히고 오겠습니다 🪷'
+    },
+    quick:['미리캔버스 인기 아이템 조사해줘','경쟁 블로그 3곳 비교표로 정리해줘','셋이 회의해서 방향 정해줘','잠깐 쉬어도 돼'],
+    greet:'젬입니다 🔎 리서치·시각화 담당이에요.\n조사할 주제나 비교해 볼 대상을 주시면 정원에서 표로 정리해 드려요. 회의에서는 근거 숫자를 들고 갈게요.',
     reply:{
       task:[
         '‘{q}’ — 조사 시작합니다. 정원 테이블에서 ① 시장·경쟁 ② 키워드 ③ 참고 이미지 세 축으로 정리해 표로 드릴게요 🔎',
         '접수했습니다. 단발성 리서치라 정원에서 진행할게요. 원하시면 3곳 비교표로 먼저 뽑아 드릴게요 📊'
       ],
       routine:[
-        '루틴 리서치는 숲에서 돌리겠습니다. 매일 같은 시간에 같은 형식으로 요약 표만 쌓아 둘게요 🌿',
-        '‘{q}’ — 정기 항목으로 등록했습니다. 숲 방석에서 조용히 돌아가고, 변화가 있으면 그 부분만 보고드릴게요 ✅'
+        '루틴 리서치도 정원에서 돌리겠습니다. 매일 같은 시간에 같은 형식으로 요약 표만 쌓아 둘게요 🪴',
+        '‘{q}’ — 정기 항목으로 등록했습니다. 정원 자리에서 조용히 돌아가고, 변화가 있으면 그 부분만 보고드릴게요 ✅'
+      ],
+      meet:[
+        '‘{q}’ — 회의 안건 받았습니다. 자료 조사해서 근거 숫자로 들고 가겠습니다 🔎',
+        '숲 회의실로 가겠습니다. 비교표 한 장 준비해서 의견 내겠습니다 📊'
       ],
       rest:[
         '잠깐 연못가에서 데이터 정리하고 쉬겠습니다. 급한 리서치가 생기면 불러 주세요 🪷',
@@ -753,6 +999,19 @@ const pAvatar   = document.getElementById('pAvatar');
 const pName     = document.getElementById('panelName');
 const pRoleBadge= document.getElementById('pRoleBadge');
 const pRole     = document.getElementById('pRole');
+const meetEl      = document.getElementById('meet');
+const meetSetupEl = document.getElementById('meetSetup');
+const meetLogEl   = document.getElementById('meetLog');
+const meetFootEl  = document.getElementById('meetFoot');
+const meetInputEl = document.getElementById('meetInput');
+const meetFormEl  = document.getElementById('meetForm');
+const meetStatusEl= document.getElementById('meetStatus');
+const meetSubEl   = document.getElementById('meetSub');
+const meetMembersEl = document.getElementById('meetMembers');
+const meetTopicsEl  = document.getElementById('meetTopics');
+const meetCountEl   = document.getElementById('meetCount');
+const meetCtaEl     = document.getElementById('meetCta');
+const pActsEl       = document.getElementById('pActs');
 
 let focus = 'all';
 let cam = { k: 1, tx: 0, ty: 0 };
@@ -773,7 +1032,7 @@ function targetCam(mode){
   const cover   = Math.max(pw / WORLD.w, ph / WORLD.h);
   const mobile  = pw < 760;
   // 대화창이 열려 있으면(데스크톱) 가려지지 않는 영역을 기준으로 구도를 잡는다
-  const pOpen = !mobile && panelEl.classList.contains('open');
+  const pOpen = !mobile && (panelEl.classList.contains('open') || meetEl.classList.contains('open'));
   const effW = pOpen ? Math.max(340, pw - (panelEl.offsetWidth + 40)) : pw;
   const cx = effW / 2;
 
@@ -960,6 +1219,7 @@ function updatePanelStatus(){
   const c = CHARS[panelChar];
   const z = ZONES[c.zone];
   pStatus.innerHTML = `${z.emoji} <b>${z.name}</b>에서 ${c.status[c.zone]}`;
+  pActsEl.querySelectorAll('button[data-act]').forEach(b => b.classList.toggle('on', b.dataset.act === c.zone));
 }
 
 function renderMessages(){
@@ -1016,6 +1276,7 @@ function renderQuick(){
 }
 
 function openChar(key){
+  if (meetEl.classList.contains('open')) closeMeeting();
   const c = CHARS[key];
   panelChar = key;
   panelEl.dataset.char = key;
@@ -1042,12 +1303,12 @@ function openChar(key){
   else if (!isMobile()) animateCam(focus);   // 대화창이 가리는 만큼 구도 다시 잡기
 }
 
-function closePanel(){
+function closePanel(skipCam){
   panelEl.classList.remove('open');
   document.body.classList.remove('panel-open-mobile');
   panelChar = null;
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('on'));
-  if (!isMobile()) animateCam(focus);
+  if (!isMobile() && !skipCam) animateCam(focus);
 }
 
 /* ============================================================
@@ -1055,14 +1316,16 @@ function closePanel(){
    ============================================================ */
 function detectIntent(text){
   const s = text.replace(/\s+/g, '');
+  if (/(회의|논의|토론|상의|의견|브레인스토밍|협업|머리맞대)/.test(s)) return 'meet';
   if (/(쉬어|쉬자|쉴래|쉬는|휴식|간식|놀|힘들|잠깐|충전|대기|한도)/.test(s)) return 'rest';
   if (/(매일|루틴|정기|매주|아침|새벽|오전|오후|저녁|주기|자동|예약|스케줄|반복|계속)/.test(s)) return 'routine';
   return 'task';
 }
-const INTENT_ZONE = { task:'garden', routine:'forest', rest:'pond' };
+// 정원은 루틴·단발성 업무 둘 다, 숲은 회의실, 연못가는 휴식
+const INTENT_ZONE = { task:'garden', routine:'garden', meet:'forest', rest:'pond' };
 
 function demoReply(key, intent, text){
-  const pool = CHARS[key].reply[intent];
+  const pool = CHARS[key].reply[intent] || CHARS[key].reply.task;
   const tpl = pool[Math.floor(Math.random() * pool.length)];
   const q = text.length > 26 ? text.slice(0, 26) + '…' : text;
   return tpl.replace('{q}', q);
@@ -1092,7 +1355,13 @@ function sendMessage(raw){
     const reply = demoReply(key, intent, text);
     c.msgs.push({ who:'them', text: reply });
     appendBubble('them', reply);
+    sayChar(key, reply, 3800);
     sending = false;
+
+    if (intent === 'meet'){
+      openMeeting({ topic: cleanTopic(text) || TOPIC_IDEAS[0], autostart: true });
+      return;
+    }
 
     const zoneKey = INTENT_ZONE[intent];
     const moved = moveTo(key, zoneKey, { silent:true });
@@ -1105,11 +1374,363 @@ function sendMessage(raw){
 }
 
 /* ============================================================
+   5-B. 숲 회의실 — 선택한 멤버가 서로 이름을 부르며 논의하는 시뮬레이션
+   4단계에서는 runMeeting()의 턴 구성(buildMeeting)을 실제 모델 호출로
+   바꾸기만 하면 됩니다. 턴 하나 = { char, text } 형태라 그대로 호환됩니다.
+   ============================================================ */
+const MEMBER_MIN = 2;
+const MEMBER_ORDER = ['tamong', 'gem', 'lumi'];
+const MEMBER_ROLE = { tamong:'총괄·정리', gem:'리서치·시각화', lumi:'기획·아이디어' };
+const members = new Set(MEMBER_ORDER);
+const MEET = { active:false, done:false, topicTxt:'', participants:[], turns:[], minutes:null, token:0 };
+
+const TOPIC_IDEAS = [
+  '이번 주 체험단 우선순위 정하기',
+  '12월 블로그 글 3개 잡기',
+  '미리캔버스 업로드 루틴 점검',
+  '스레드 계정 방향 잡기',
+  '이번 달 수익 구조 점검',
+  '말콩이 접종 주간 일정 짜기'
+];
+
+const MEET_LEAD = {
+  tamong:'주제는 ‘{t}’. 제가 순서 잡을게요 — {N}, 지금 상황부터 어떻게 보여요?',
+  gem:'‘{t}’ — 먼저 숫자로 놓고 볼게요. {N}, 그다음 의견 부탁합니다.',
+  lumi:'‘{t}’… 제가 짧게 먼저 던져 볼게요. {N}, 이어서 말해 줘요.'
+};
+const MEET_RESPOND = {
+  tamong:['{P}, 그 얘기 좋아요. ','{P} 말 들으니까 방향이 잡혀요. ','좋아요 {P}, 거기에 하나만 더 얹죠. '],
+  gem:['{P} 말대로예요. ','{P}, 제가 본 숫자도 비슷해요. ','{P} 정리 좋아요. '],
+  lumi:['{P} 말에 하나만 보태면, ','{P} 좋아요, 저는 이렇게 봐요 — ','{P} 말 들으니까 아이디어가 붙네요. ']
+};
+const MEET_ECHO = {
+  tamong:'{P} 의견까지 들으니 윤곽이 잡혔어요. 그럼 제가 결정할게요 — {wrap}',
+  gem:'{P} 말까지 반영하면 이렇게 정리됩니다 — {wrap}',
+  lumi:'{P} 말 들으니까 저도 확실해졌어요. 결론은 이걸로 가요 — {wrap}'
+};
+const MEET_CLOSE = {
+  tamong:'제가 회의록으로 정리해서 남길게요. 다음 회의에서 결과부터 볼게요 ✅',
+  gem:'회의록에 올리고 진행 상황은 표로 업데이트하겠습니다 📊',
+  lumi:'회의록에 적어 둘게요. 제 몫은 한도 되는 날 바로 할게요 🌙'
+};
+
+/* 주제에 따라 역할별 발언이 달라지는 소재 묶음 */
+const MEET_CATS = [
+  { key:'campaign', re:/체험단|협찬|캠페인|레뷰|리뷰|당첨|신청/,
+    view:{
+      tamong:'기준을 하나 세우죠. 마감·원산지·미션 중 하나라도 걸리면 접고, 남는 것만 오늘 접수하는 걸로요.',
+      gem:'접수함을 훑어보니 마감 3일 이내가 4건, 원산지 미표기 2건이에요. 표로 갈라 보면 ‘바로 신청 / 확인 후 신청 / 이번엔 패스’ 세 줄이면 정리됩니다.',
+      lumi:'문구는 제가 짧게 잡을게요. ‘아이랑 같이 써 보고 솔직하게 남길게요’ 정도면 어디든 무난해요.'
+    },
+    wrap:'마감 임박 4건은 오늘 접수, 원산지 미표기 2건은 확인 후, 나머지는 이번 주 안에 다시 보기.',
+    minutes:[{r:'tamong',t:'마감 3일 이내 4건 → 오늘 접수'},{r:'gem',t:'원산지 미표기 2건 → 확인 후 신청'},{r:'lumi',t:'신청 멘트 초안 1종 준비'}] },
+
+  { key:'blog', re:/블로그|포스팅|글|SEO|검색|제목|키워드/,
+    view:{
+      tamong:'블로그는 제목·검색어·구성이 전부예요. 소제목 3개와 비교표 1장으로 틀을 고정하죠.',
+      gem:'검색 쪽 보면 ‘12월 아기 옷’ 상위 3개가 전부 6개월 전 글이에요. 지금 쓰면 빈틈이 있고, 비교표 이미지가 있으면 체류가 붙습니다.',
+      lumi:'제목은 경험 각도가 좋아요. ‘초보 엄마가 두 달 써 본’처럼요. 도입부 3줄만 제가 잡아 둘게요.'
+    },
+    wrap:'제목은 경험 각도로 2안, 구성은 소제목 3개 + 비교표 1장, 마지막에 쿠팡 링크.',
+    minutes:[{r:'lumi',t:'제목 2안 + 도입부 3줄'},{r:'gem',t:'비교표 이미지 1장 제작'},{r:'tamong',t:'초안 검수 후 발행 전 보고'}] },
+
+  { key:'design', re:/미리캔버스|디자인허브|업로드|템플릿|심사|카드뉴스|배너|썸네일/,
+    view:{
+      tamong:'업로드 루틴이니까 오늘 몇 세트를 어떤 카테고리로 넣을지부터 정하죠. 양보다 통과율이에요.',
+      gem:'최근 심사 통과율은 카드뉴스형이 제일 빨라요. 오늘은 12장 1세트, 태그는 시즌 키워드 3개로 묶는 게 안전합니다.',
+      lumi:'세트 이름을 쓰임새로 묶으면 검색에 걸려요. ‘12월 인사 카드’처럼요. 문구 3개만 만들어 둘게요.'
+    },
+    wrap:'오늘 1세트 12장 + 태그 3개 + 세트명 확정, 심사 결과는 내일 아침 확인.',
+    minutes:[{r:'gem',t:'12장 1세트 업로드'},{r:'lumi',t:'세트명·문구 3개'},{r:'tamong',t:'다음 날 심사 결과 보고'}] },
+
+  { key:'threads', re:/스레드|인스타|팔로워|계정|무드|릴스|콘텐츠/,
+    view:{
+      tamong:'스레드는 톤이 전부예요. 지금 계정 무드에서 벗어나지 않는 선에서 틀을 정하죠.',
+      gem:'반응 좋았던 글 5개를 보면 ‘짧은 문장 + 사진 1장’이 저장 수가 높아요. 링크는 본문 대신 댓글로 내리는 쪽이 좋습니다.',
+      lumi:'시리즈로 가요. ‘퇴근 후 10분’처럼 같은 틀에 사진만 바꾸는 방식이요. 첫 글 3줄은 제가 써 볼게요.'
+    },
+    wrap:'시리즈명 1개 + 첫 글 3줄, 링크는 댓글, 일주일 뒤 반응 보고 유지 여부 결정.',
+    minutes:[{r:'lumi',t:'시리즈명·첫 글 3줄'},{r:'gem',t:'반응 지표 5개 비교'},{r:'tamong',t:'1주 뒤 유지/중단 판단'}] },
+
+  { key:'money', re:/수익|정산|단가|판매|전자책|광고비|매출/,
+    view:{
+      tamong:'숫자부터 놓죠. 얼마를, 어떤 경로로, 언제 받는지 세 줄이면 정리돼요.',
+      gem:'지금 구조는 쿠팡 파트너스·체험단·디자인허브 세 갈래예요. 단가가 큰 건 디자인허브, 재현성은 쿠팡이 높습니다.',
+      lumi:'전자책은 한 번 만들면 계속 파는 쪽이라, 제가 목차만 잡아 둘게요. 한도 되는 날 한 번에 쓰면 돼요.'
+    },
+    wrap:'이번 달은 디자인허브 비중을 올리고, 전자책 목차는 다음 회의에서 다듬기.',
+    minutes:[{r:'gem',t:'경로별 단가·재현성 비교표'},{r:'lumi',t:'전자책 목차 초안'},{r:'tamong',t:'이번 달 비중 조정'}] },
+
+  { key:'baby', re:/말콩이|아기|육아|접종|수유|잠|병원/,
+    view:{
+      tamong:'아이 컨디션이 먼저예요. 무리한 일정은 빼고, 짧게 끊어서 가죠.',
+      gem:'접종 후 48시간 기록을 보면 오후에 체온이 조금 올라요. 그 시간대 업무는 비워 두는 게 좋습니다.',
+      lumi:'그 시간엔 제가 글감만 모아 둘게요. 안아 주는 시간은 방해하지 않을게요.'
+    },
+    wrap:'오전에 집중 업무, 오후 2~4시는 비우고, 그 사이 기록·글감만. 무리하면 바로 접기.',
+    minutes:[{r:'tamong',t:'오전 집중 업무 배치'},{r:'gem',t:'접종 후 체온 기록표'},{r:'lumi',t:'오후 글감만 수집'}] },
+
+  { key:'general', re:/.*/,
+    view:{
+      tamong:'각자 한 각도씩만 보죠. 근거·아이디어·정리로 나누면 판단이 빨라요.',
+      gem:'지금 상태부터 숫자로 놓을게요. 지난주와 비교해 바뀐 것 3개만 뽑으면 판단이 빨라집니다.',
+      lumi:'반대로 ‘안 해도 되는 것’을 정하면 제일 빨라요. 하나만 골라 버려요.'
+    },
+    wrap:'지금 상태 3줄, 버릴 일 1개, 이번 주 할 일 1개 — 이 셋으로 정리.',
+    minutes:[{r:'gem',t:'현재 상태 3줄 요약'},{r:'lumi',t:'버릴 일 1개 선정'},{r:'tamong',t:'이번 주 실행 1개 확정'}] }
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function catFor(topic){
+  const s = String(topic);
+  return MEET_CATS.find(c => c.re.test(s)) || MEET_CATS[MEET_CATS.length - 1];
+}
+
+/* 주제 + 참여 멤버 → 발언 턴 배열. 서로 이름을 부르고 마지막에 결론을 낸다. */
+function buildMeeting(topic, parts){
+  const cat = catFor(topic);
+  const nm = k => CHARS[k].name;
+  const fill = (s, m) => s.replace(/\{(\w+)\}/g, (all, k) => (m[k] !== undefined ? m[k] : all));
+  const turns = [];
+  const opener = parts[0];
+  turns.push({ char: opener, text: fill(MEET_LEAD[opener], { t: topic, N: nm(parts[1]) }) });
+  for (let i = 1; i < parts.length; i++){
+    const k = parts[i];
+    const pre = MEET_RESPOND[k][(i - 1) % MEET_RESPOND[k].length];
+    turns.push({ char: k, text: fill(pre + cat.view[k], { t: topic, P: nm(parts[i - 1]) }) });
+  }
+  if (parts.length === 2){
+    const mine = cat.minutes.find(b => b.r === parts[1]);
+    turns.push({ char: parts[1], text: fill('{P}, 그 기준이면 제 몫은 ‘{b}’ 쪽이네요. 그걸로 갈게요.', { P: nm(opener), b: mine ? mine.t : '정리' }) });
+  }
+  const closer = parts.includes('tamong') ? 'tamong' : opener;
+  const lastOther = parts.filter(k => k !== closer).slice(-1)[0];
+  turns.push({ char: closer, text: fill(MEET_ECHO[closer], { P: nm(lastOther), wrap: cat.wrap }) + '\n' + MEET_CLOSE[closer] });
+
+  let bullets = cat.minutes.filter(b => parts.includes(b.r));
+  if (!bullets.length) bullets = [{ r: closer, t: '이번 주 할 일 1개 정하기' }];
+  return { turns, minutes: { topic, cat: cat.key, bullets, closer } };
+}
+
+/* “셋이 회의해서 정리해줘” → “정리” 같은 주제만 남기기 */
+function cleanTopic(raw){
+  let s = String(raw)
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+    .replace(/(우리|다 같이|셋이|같이)\s*/g, '')
+    .replace(/(회의|논의|토론|상의|브레인스토밍|협업)(를|가|로|해서|하고|해|하자|해줘|해 줘)?/g, ' ')
+    .replace(/(해줘|해 줘|하자|할까|부탁해|좀)$/, '')
+    .replace(/[‘’"']/g, '')
+    .replace(/\s+/g, ' ').trim();
+  return s.length >= 4 ? s : '';
+}
+
+const participantsLabel = set => MEMBER_ORDER.filter(k => set.has(k)).map(k => CHARS[k].name).join(' · ');
+
+function renderTopics(){
+  meetTopicsEl.innerHTML = '';
+  TOPIC_IDEAS.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'm-topic';
+    b.textContent = t;
+    b.addEventListener('click', () => { meetInputEl.value = t; meetInputEl.focus(); });
+    meetTopicsEl.appendChild(b);
+  });
+}
+
+function renderMembers(){
+  meetMembersEl.querySelectorAll('.mm-chip').forEach(b => {
+    const on = members.has(b.dataset.member);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  meetCountEl.textContent = `(${members.size}명 선택)`;
+}
+
+/* ---------- 회의실 열기 / 세팅 ---------- */
+function showSetup(){
+  meetSetupEl.hidden = false;
+  meetFootEl.hidden = true;
+  meetLogEl.innerHTML = '';
+  meetStatusEl.textContent = '주제를 정하면 선택한 멤버가 모여 이야기해요';
+  meetSubEl.textContent = participantsLabel(members) + '가 모여 논의해요';
+}
+
+function openMeeting(opts = {}){
+  if (panelEl.classList.contains('open')) closePanel(true);
+  meetEl.classList.add('open');
+  if (isMobile()) document.body.classList.add('panel-open-mobile');
+  renderMembers();
+  if (opts.topic) meetInputEl.value = opts.topic;
+
+  if (MEET.active || MEET.done){
+    if (MEET.done) document.body.classList.add('meeting');
+  } else if (opts.autostart && String(opts.topic || meetInputEl.value).trim()){
+    startMeeting(opts.topic || meetInputEl.value);
+  } else {
+    showSetup();
+  }
+  if (!isMobile()) animateCam(focus);
+}
+
+function startMeeting(raw){
+  const topic = String(raw || '').trim();
+  if (topic.length < 2){ showToast('회의 주제를 먼저 적어 주세요'); meetInputEl.focus(); return; }
+  if (members.size < MEMBER_MIN){ showToast('회의는 최소 2명이 필요해요'); return; }
+
+  const parts = MEMBER_ORDER.filter(k => members.has(k));
+  const built = buildMeeting(topic, parts);
+  MEET.active = true; MEET.done = false; MEET.token++;
+  MEET.topicTxt = topic; MEET.participants = parts;
+  MEET.turns = built.turns; MEET.minutes = built.minutes;
+
+  meetSetupEl.hidden = true;
+  meetFootEl.hidden = true;
+  meetLogEl.innerHTML = '';
+  document.body.classList.add('meeting');
+  meetStatusEl.innerHTML = `🌿 <b>숲 회의실</b> · ‘${esc(topic)}’ 논의 중`;
+  meetSubEl.textContent = parts.map(k => CHARS[k].name).join(' · ') + ' 회의';
+
+  // 선택된 멤버만 숲으로. 회의실에 서 있던 비참여자는 연못가로 비킨다.
+  parts.forEach(k => moveTo(k, 'forest', { silent:true }));
+  MEMBER_ORDER.filter(k => !parts.includes(k)).forEach(k => {
+    if (CHARS[k].zone === 'forest') moveTo(k, 'pond', { silent:true });
+  });
+
+  appendMeetMe(topic);
+  setFocus('forest');
+  runMeeting(MEET.token);
+}
+
+/* ---------- 회의 진행 ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function runMeeting(token){
+  for (let i = 0; i < MEET.turns.length; i++){
+    const turn = MEET.turns[i];
+    await sleep(560 + Math.random() * 200);
+    if (token !== MEET.token || !MEET.active) return;
+    meetTyping(turn.char);
+    await sleep(760 + Math.random() * 240);
+    if (token !== MEET.token || !MEET.active) return;
+    hideMeetTyping();
+    meetBubble(turn.char, turn.text);
+    clearSays();
+    sayChar(turn.char, turn.text, 2800);
+  }
+  if (token !== MEET.token) return;
+  finishMeeting();
+}
+
+function meetBubble(charKey, text){
+  const c = CHARS[charKey];
+  const row = document.createElement('div');
+  row.className = 'mm';
+  row.dataset.char = charKey;
+  row.innerHTML = `<span class="mm-av"><img src="${c.img}" alt=""></span>` +
+    `<span class="mm-body"><span class="mm-who">${c.name} <i>${MEMBER_ROLE[charKey]}</i></span><span class="mm-bubble"></span></span>`;
+  row.querySelector('.mm-bubble').textContent = text;
+  meetLogEl.appendChild(row);
+  meetLogEl.scrollTo({ top: meetLogEl.scrollHeight, behavior:'smooth' });
+}
+
+function meetTyping(charKey){
+  hideMeetTyping();
+  const c = CHARS[charKey];
+  const row = document.createElement('div');
+  row.className = 'mm typing';
+  row.id = 'meetTyping';
+  row.dataset.char = charKey;
+  row.innerHTML = `<span class="mm-av"><img src="${c.img}" alt=""></span>` +
+    `<span class="mm-body"><span class="mm-who">${c.name} <i>${MEMBER_ROLE[charKey]}</i></span><span class="mm-bubble"><i></i><i></i><i></i></span></span>`;
+  meetLogEl.appendChild(row);
+  meetLogEl.scrollTo({ top: meetLogEl.scrollHeight, behavior:'smooth' });
+}
+function hideMeetTyping(){
+  const t = document.getElementById('meetTyping');
+  if (t) t.remove();
+}
+
+function appendMeetMe(topic){
+  const row = document.createElement('div');
+  row.className = 'mm me';
+  row.innerHTML = `<span class="mm-body"><span class="mm-who">규나 님</span><span class="mm-bubble"></span></span>`;
+  row.querySelector('.mm-bubble').textContent = topic;
+  meetLogEl.appendChild(row);
+}
+
+function renderMinutes(){
+  const m = MEET.minutes;
+  if (!m) return;
+  const card = document.createElement('div');
+  card.className = 'minutes';
+  const list = m.bullets.map(b => `<li><b>${CHARS[b.r].name}</b><span>${esc(b.t)}</span></li>`).join('');
+  card.innerHTML = `<div class="min-head">📝 회의록 <span>${CHARS[m.closer].name} 정리</span></div>` +
+    `<ul>${list}</ul><div class="min-topic">주제 · ${esc(m.topic)}</div>`;
+  meetLogEl.appendChild(card);
+  meetLogEl.scrollTo({ top: meetLogEl.scrollHeight, behavior:'smooth' });
+}
+
+function finishMeeting(){
+  MEET.active = false; MEET.done = true;
+  hideMeetTyping();
+  clearSays();
+  meetFootEl.hidden = false;
+  meetStatusEl.innerHTML = '✅ 회의 끝 · 아래에 회의록을 정리했어요';
+  renderMinutes();
+  if (!(isMobile() && meetEl.classList.contains('open'))){
+    showToast('🌿 회의가 끝났어요 — 회의록을 회의실에 남겼어요', 3200);
+  }
+}
+
+function resetMeeting(){
+  MEET.token++;
+  MEET.active = false; MEET.done = false;
+  MEET.turns = []; MEET.minutes = null; MEET.participants = []; MEET.topicTxt = '';
+  hideMeetTyping();
+  clearSays();
+  showSetup();
+}
+
+function closeMeeting(){
+  if (MEET.active) resetMeeting();
+  meetEl.classList.remove('open');
+  document.body.classList.remove('panel-open-mobile', 'meeting');
+  clearSays();
+  if (!isMobile()) animateCam(focus);
+}
+
+/* ---------- 무대 말풍선 ---------- */
+const sayTimers = {};
+function sayChar(key, text, ms = 3200){
+  const el = charEls[key];
+  if (!el) return;
+  const box = el.querySelector('.say');
+  if (!box) return;
+  const line = String(text).split('\n')[0];
+  box.textContent = line.length > 46 ? line.slice(0, 46) + '…' : line;
+  clearTimeout(sayTimers[key]);
+  el.classList.add('speaking');
+  sayTimers[key] = setTimeout(() => el.classList.remove('speaking'), ms);
+}
+function clearSays(){
+  Object.keys(charEls).forEach(k => {
+    clearTimeout(sayTimers[k]);
+    charEls[k].classList.remove('speaking');
+  });
+}
+
+/* ============================================================
    6. 이벤트 연결
    ============================================================ */
 tabsEl.addEventListener('click', e => {
   const b = e.target.closest('button[data-focus]');
-  if (b) setFocus(b.dataset.focus);
+  if (!b) return;
+  const mode = b.dataset.focus;
+  setFocus(mode);
+  // 숲을 누르면 회의실이 열린다
+  if (mode === 'forest' && !MEET.active) openMeeting();
 });
 
 document.querySelector('.sims').addEventListener('click', e => {
@@ -1118,19 +1739,17 @@ document.querySelector('.sims').addEventListener('click', e => {
   const sim = b.dataset.sim;
   if (panelEl.classList.contains('open')) closePanel();   // 장면 전체를 보는 동작이라 대화창은 닫는다
   if (sim === 'start'){
-    moveTo('tamong', 'garden');
-    moveTo('gem', 'forest');
-    moveTo('lumi', 'pond');
-    showToast('☀️ 일 시작! 타몽은 정원, 젬은 숲, 루미는 연못가에서 대기해요', 3200);
-  } else if (sim === 'routine'){
-    moveTo('tamong', 'forest');
-    moveTo('gem', 'forest');
-    moveTo('lumi', 'pond');
-    showToast('🌿 루틴 모드 — 루틴 업무는 숲에서, 루미는 한도 소진으로 연못가에 있어요', 3400);
+    if (meetEl.classList.contains('open')) closeMeeting();
+    Object.keys(CHARS).forEach(k => moveTo(k, 'garden', { silent:true }));
+    showToast('☀️ 일 시작! 셋 다 정원에서 처리해요 — 루틴도 단발성도', 3200);
+  } else if (sim === 'meet'){
+    MEMBER_ORDER.forEach(k => moveTo(k, 'forest', { silent:true }));
+    showToast('🌿 회의 소집! 셋이 숲 회의실에 모였어요', 2400);
+    openMeeting();
+    return;
   } else if (sim === 'rest'){
-    moveTo('tamong', 'pond');
-    moveTo('gem', 'pond');
-    moveTo('lumi', 'pond');
+    if (meetEl.classList.contains('open')) closeMeeting();
+    Object.keys(CHARS).forEach(k => moveTo(k, 'pond', { silent:true }));
     showToast('🪷 모두 연못가에서 간식 타임! 잠깐 쉬는 중이에요', 3200);
   }
   if (focus !== 'all') setFocus('all');
@@ -1148,22 +1767,76 @@ dockEl.addEventListener('click', e => {
 
 document.getElementById('zoneCards').addEventListener('click', e => {
   const b = e.target.closest('.z-card');
-  if (b) setFocus(b.dataset.zone);
+  if (!b) return;
+  if (b.dataset.zone === 'forest'){ openMeeting(); return; }   // 숲 카드 = 회의실
+  setFocus(b.dataset.zone);
 });
 
+// 캐릭터 대화창의 구역 이동 (정원=업무 / 숲=회의실 / 연못가=휴식)
+pActsEl.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b || !panelChar) return;
+  const key = panelChar;
+  const zone = b.dataset.act;
+
+  if (zone === 'forest' && !MEET.active){
+    const moved = moveTo(key, 'forest', { silent:true });
+    if (moved) sayChar(key, CHARS[key].moveLine.forest, 3600);
+    openMeeting();
+    return;
+  }
+  const moved = moveTo(key, zone, { silent:true });
+  if (!moved){
+    showToast(`${CHARS[key].name}은(는) 이미 ${ZONES[zone].name}에 있어요`);
+    return;
+  }
+  const line = CHARS[key].moveLine[zone];
+  CHARS[key].msgs.push({ who:'them', text: line });
+  appendBubble('them', line);
+  sayChar(key, line, 3600);
+});
+
+// 회의실
 document.getElementById('pClose').addEventListener('click', closePanel);
-scrimEl.addEventListener('click', closePanel);
+meetCtaEl.addEventListener('click', () => openMeeting());
+document.getElementById('meetClose').addEventListener('click', closeMeeting);
+document.getElementById('meetDone').addEventListener('click', closeMeeting);
+document.getElementById('meetAgain').addEventListener('click', () => { resetMeeting(); meetInputEl.focus(); });
+meetFormEl.addEventListener('submit', e => { e.preventDefault(); startMeeting(meetInputEl.value); });
+meetMembersEl.addEventListener('click', e => {
+  const b = e.target.closest('.mm-chip');
+  if (!b || MEET.active) return;
+  const k = b.dataset.member;
+  if (members.has(k)){
+    if (members.size <= MEMBER_MIN){ showToast('회의는 최소 2명이 필요해요 — 한 명은 남겨 주세요'); return; }
+    members.delete(k);
+  } else {
+    members.add(k);
+  }
+  renderMembers();
+  meetSubEl.textContent = participantsLabel(members) + '가 모여 논의해요';
+  meetStatusEl.textContent = `주제를 정하면 ${members.size}명이 모여 이야기해요`;
+});
+meetEl.addEventListener('click', e => e.stopPropagation());
+
+scrimEl.addEventListener('click', () => {
+  if (panelEl.classList.contains('open')) closePanel();
+  if (meetEl.classList.contains('open')) closeMeeting();
+});
 panelEl.addEventListener('click', e => e.stopPropagation());
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && panelEl.classList.contains('open')) closePanel();
+  if (e.key !== 'Escape') return;
+  if (meetEl.classList.contains('open')) closeMeeting();
+  if (panelEl.classList.contains('open')) closePanel();
 });
 
 formEl.addEventListener('submit', e => { e.preventDefault(); sendMessage(); });
 
 // 무대 빈 곳을 누르면 대화창 닫기 (데스크톱)
 stageEl.addEventListener('click', e => {
-  if (e.target.closest('.char') || e.target.closest('.dock') || e.target.closest('.focus-caption') || e.target.closest('.zone-cards')) return;
+  const keep = '.char, .dock, .focus-caption, .zone-cards, .stage-cta';
+  if (e.target.closest(keep)) return;
   if (panelEl.classList.contains('open')) closePanel();
 });
 
@@ -1181,6 +1854,9 @@ window.addEventListener('orientationchange', () => setTimeout(() => { cam = targ
    7. 시작
    ============================================================ */
 Object.keys(CHARS).forEach(updateTagZone);
+Object.keys(ZONES).forEach(layoutZone);
+renderTopics();
+renderMembers();
 cam = targetCam('all');
 paintCam();
 
@@ -1192,8 +1868,20 @@ if (bgImg && !bgImg.complete){
 
 // 테스트/디버그용 (읽기 전용)
 window.OFFICE = {
-  get state(){ return { focus, cam:{...cam}, chars: Object.fromEntries(Object.entries(CHARS).map(([k,v]) => [k, { zone:v.zone, msgs:v.msgs.length }])) }; },
-  openChar, closePanel, setFocus, sendMessage, moveTo
+  get state(){ return {
+    focus,
+    cam:{...cam},
+    chars: Object.fromEntries(Object.entries(CHARS).map(([k,v]) => [k, { zone:v.zone, msgs:v.msgs.length }])),
+    meeting: {
+      active: MEET.active, done: MEET.done, topic: MEET.topicTxt,
+      members: MEET.participants.slice(), turns: MEET.turns.length,
+      log: meetLogEl.querySelectorAll('.mm').length,
+      minutes: !!meetLogEl.querySelector('.minutes')
+    },
+    selectedMembers: MEMBER_ORDER.filter(k => members.has(k))
+  }; },
+  openChar, closePanel, setFocus, sendMessage, moveTo,
+  openMeeting, startMeeting, closeMeeting, resetMeeting, buildMeeting, cleanTopic
 };
 })();
 </script>
