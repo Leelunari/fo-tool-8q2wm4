@@ -575,6 +575,8 @@ body.meeting .halo{opacity:1}
 .mm[data-char="gem"] .mm-bubble{background:#E3F0FB}
 .mm[data-char="lumi"] .mm-bubble{background:#FCF4DC}
 .mm.me .mm-bubble{background:#7FA968;color:#fff;border-top-left-radius:14px;border-top-right-radius:5px}
+.mm.err .mm-bubble{background:#FDEEE9;color:#96534A;box-shadow:inset 0 0 0 1px rgba(196,103,92,.26)}
+.mm.err .mm-body{width:100%}
 .mm.typing .mm-bubble{display:flex;gap:4px;align-items:center;padding:13px}
 .mm.typing .mm-bubble i{width:6px;height:6px;border-radius:50%;background:rgba(120,95,70,.45);animation:blink 1.1s infinite}
 .mm.typing .mm-bubble i:nth-child(2){animation-delay:.18s}
@@ -603,6 +605,152 @@ body.meeting .halo{opacity:1}
 .btn-soft:hover{background:#fff;color:var(--ink)}
 .btn-soft:active{transform:scale(.98)}
 .btn-soft.primary{background:linear-gradient(180deg,#93BB77,#7FA968);color:#fff;box-shadow:0 5px 14px rgba(107,140,86,.28)}
+
+/* ---------- API 연결 상태 배지 / 설정 버튼 ---------- */
+.api-group{display:flex;align-items:center;gap:6px;flex:none}
+.api-state{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 11px;border-radius:var(--r-pill);
+  background:rgba(255,255,255,.72);
+  box-shadow:inset 0 0 0 1px var(--line);
+  font-size:11px;font-weight:800;color:var(--ink-soft);
+  white-space:nowrap;letter-spacing:-.01em;
+  transition:background .2s,color .2s,box-shadow .2s;
+}
+.api-state .api-dot{
+  width:7px;height:7px;border-radius:50%;flex:none;
+  background:#C6B6A7;box-shadow:0 0 0 3px rgba(198,182,167,.18);
+  transition:background .2s,box-shadow .2s;
+}
+.api-state.demo{color:var(--ink-dim)}
+.api-state.live{
+  background:linear-gradient(160deg,#EAF6DD,#DCEDCB);color:#4F6B3C;
+  box-shadow:inset 0 0 0 1px rgba(143,191,116,.5),0 3px 10px rgba(107,140,86,.12);
+}
+.api-state.live .api-dot{background:#7FA968;box-shadow:0 0 0 3px rgba(127,169,104,.22);animation:pulse 2s ease-in-out infinite}
+.api-btn{
+  display:flex;align-items:center;gap:4px;
+  padding:7px 12px;border-radius:var(--r-pill);
+  background:rgba(255,255,255,.8);
+  box-shadow:inset 0 0 0 1px var(--line),0 2px 6px rgba(120,95,70,.06);
+  font-size:11.5px;font-weight:800;color:var(--ink-soft);
+  white-space:nowrap;transition:background .2s,color .2s,transform .15s;
+}
+.api-btn:hover{background:#fff;color:var(--ink)}
+.api-btn:active{transform:scale(.97)}
+
+/* ---------- API 설정 패널 ---------- */
+.panel.api{
+  left:50%;right:auto;top:50%;bottom:auto;
+  width:min(462px,calc(100vw - 32px));
+  max-height:min(88dvh,760px);
+  transform:translate(-50%,-46%) scale(.985);
+  z-index:24;
+  --acc:#8CBEE6;--acc2:#F2A9BB;--tint:#EAF3FB;
+}
+.panel.api.open{transform:translate(-50%,-50%)}
+.panel.api .p-avatar{font-size:22px;background:linear-gradient(160deg,#EAF3FB,#FCE7EC)}
+.api-body{
+  flex:1;overflow-y:auto;overscroll-behavior:contain;
+  padding:2px 16px 4px;display:flex;flex-direction:column;gap:13px;
+  scrollbar-width:thin;
+}
+.api-body::-webkit-scrollbar{width:6px}
+.api-body::-webkit-scrollbar-thumb{background:rgba(140,121,105,.28);border-radius:99px}
+.api-field{display:flex;flex-direction:column;gap:5px}
+.api-field > label{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  font-size:11.5px;font-weight:800;color:var(--ink-soft);
+}
+.api-field > label .tag{
+  font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;
+  background:#EAF3FB;color:#4C7FA8;box-shadow:inset 0 0 0 1px rgba(140,190,230,.35);
+}
+.api-field > label a{
+  margin-left:auto;font-size:10.5px;font-weight:800;color:#5E8A48;text-decoration:none;
+  border-bottom:1px dashed rgba(94,138,72,.45);white-space:nowrap;
+}
+.api-field > label a:hover{color:#446B33}
+.api-input-row{display:flex;gap:6px;align-items:center}
+.api-input-row input{
+  flex:1;min-width:0;height:42px;padding:0 13px;
+  font:inherit;font-size:12.5px;color:var(--ink);
+  background:#fff;border:0;border-radius:13px;
+  box-shadow:inset 0 0 0 1.5px var(--line-strong);
+  -webkit-appearance:none;
+}
+.api-input-row input::placeholder{color:var(--ink-dim);font-size:12px;letter-spacing:0}
+.api-input-row input:focus{outline:none;box-shadow:inset 0 0 0 1.5px rgba(127,169,104,.65),0 0 0 4px rgba(127,169,104,.12)}
+.api-eye{
+  width:42px;height:42px;border-radius:13px;flex:none;font-size:13px;
+  background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);
+  color:var(--ink-soft);transition:background .2s,color .2s;
+}
+.api-eye:hover{background:#FFFDF8;color:var(--ink)}
+.api-eye.on{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(140,190,230,.6)}
+.api-model{display:flex;gap:6px;align-items:center}
+.api-model span{font-size:10px;font-weight:800;color:var(--ink-dim);flex:none}
+.api-model input{
+  flex:1;min-width:0;height:36px;padding:0 12px;
+  font:inherit;font-size:11.5px;font-weight:700;color:var(--ink-soft);
+  background:#fff;border:0;border-radius:11px;
+  box-shadow:inset 0 0 0 1.5px var(--line);
+  -webkit-appearance:none;
+}
+.api-model input:focus{outline:none;box-shadow:inset 0 0 0 1.5px rgba(127,169,104,.6)}
+.api-switch{
+  display:flex;align-items:center;gap:9px;
+  padding:10px 12px;border-radius:13px;
+  background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--line);
+  font-size:10.8px;line-height:1.5;font-weight:700;color:var(--ink-soft);
+  cursor:pointer;
+}
+.api-switch input{width:17px;height:17px;accent-color:#7FA968;flex:none;margin:0}
+.api-switch b{color:var(--ink);font-weight:800}
+.api-notice{
+  margin:0;padding:11px 12px;border-radius:13px;
+  background:linear-gradient(160deg,#FFF6E3,#F5FAEC);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 2px 8px rgba(120,95,70,.05);
+  font-size:10.5px;line-height:1.6;font-weight:600;color:var(--ink-soft);
+}
+.api-notice b{color:var(--ink);font-weight:800}
+.api-notice .lock{font-size:11px}
+.api-foot{display:flex;flex-direction:column;gap:7px;padding:8px 16px 14px;border-top:1px solid var(--line)}
+.api-acts{display:flex;gap:6px}
+.api-acts .btn-soft{flex:1;padding:11px 8px;font-size:11.5px;white-space:nowrap}
+.api-test{
+  margin:0;min-height:16px;
+  font-size:10.5px;line-height:1.55;font-weight:700;color:var(--ink-dim);
+  white-space:pre-wrap;word-break:break-word;
+}
+.api-test.ok{color:#5E8A48}
+.api-test.err{color:#C4675C}
+.api-test b{color:var(--ink)}
+.api-scrim{
+  position:fixed;inset:0;z-index:23;
+  background:rgba(72,60,48,.32);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+body.api-open .api-scrim{opacity:1;pointer-events:auto}
+body.api-open .toast{bottom:auto;top:calc(var(--bar-h) + 14px);transform:translate(-50%,-6px)}
+body.api-open .toast.show{transform:translate(-50%,0)}
+
+/* 오류 안내 말풍선 */
+.msg.err .bubble{
+  background:#FDEEE9;color:#96534A;
+  box-shadow:inset 0 0 0 1px rgba(196,103,92,.28),0 2px 6px rgba(120,95,70,.06);
+}
+
+/* 회의실 모드 안내 */
+.meet-mode{
+  margin:0;padding:7px 10px;border-radius:11px;
+  background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1px var(--line);
+  font-size:10px;line-height:1.45;font-weight:700;color:var(--ink-dim);
+}
+.meet-mode.live{background:linear-gradient(160deg,#EAF6DD,#F5FAEC);color:#4F6B3C;box-shadow:inset 0 0 0 1px rgba(143,191,116,.4)}
+.meet-mode b{color:var(--ink)}
+.meet-mode.live b{color:#3F5C2E}
 
 /* ---------- 모바일 ---------- */
 @media (max-width:760px){
@@ -657,6 +805,33 @@ body.meeting .halo{opacity:1}
   .meet .p-status{margin:0 14px 9px}
   body.overview .legend{display:none}
 }
+@media (max-width:760px){
+  .bar{position:relative}
+  .api-group{position:absolute;right:11px;top:9px;gap:5px}
+  .api-state{padding:5px 8px;font-size:10px;gap:5px}
+  .api-btn{padding:5px 8px;font-size:10px}
+  .api-btn .api-btn-full{display:none}
+  body.api-open .toast{display:none}      /* 시트 자체 안내문으로 충분 */
+  .panel.api{
+    left:0;right:0;top:auto;bottom:0;
+    width:100%;max-height:none;height:min(90dvh,760px);
+    border-radius:26px 26px 0 0;
+    transform:translateY(102%);
+    padding-bottom:var(--safe-b);
+    box-shadow:0 -14px 44px rgba(104,82,60,.22),inset 0 0 0 1px rgba(255,255,255,.9);
+  }
+  .panel.api.open{transform:translateY(0)}
+  .panel.api::after{
+    content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    width:38px;height:4px;border-radius:99px;background:rgba(120,95,70,.18);
+  }
+  .panel.api .p-head{padding:20px 14px 8px}
+  .api-body{padding:2px 14px 4px;gap:11px}
+  .api-foot{padding:8px 14px 12px}
+}
+@media (max-width:380px){
+  .brand p{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
@@ -686,6 +861,13 @@ body.meeting .halo{opacity:1}
       <button data-sim="start" title="셋 다 정원에서 일해요 — 루틴도 단발성도">☀️ 일 시작</button>
       <button data-sim="meet" title="셋이 숲 회의실로 모여 논의해요">🌿 회의 소집</button>
       <button data-sim="rest" title="셋 다 연못가에서 쉬기">🪷 모두 휴식</button>
+    </div>
+
+    <div class="api-group">
+      <button class="api-state demo" id="apiState" type="button" title="키가 없어서 데모 응답으로 답해요 · 눌러서 API를 연결하세요">
+        <i class="api-dot" aria-hidden="true"></i><b id="apiStateTxt">데모 모드</b>
+      </button>
+      <button class="api-btn" id="apiBtn" type="button" aria-haspopup="dialog" aria-controls="apiPanel">⚙️ API<span class="api-btn-full"> 설정</span></button>
     </div>
   </header>
 
@@ -812,7 +994,7 @@ body.meeting .halo{opacity:1}
            enterkeyhint="send" aria-label="지시 입력">
     <button class="p-send" type="submit" aria-label="보내기">↑</button>
   </form>
-  <p class="p-note">지금은 데모 응답이에요 · <b>다음 단계에서 실제 AI와 연결</b>돼요</p>
+  <p class="p-note" id="pNote">지금은 데모 응답이에요 · <b>⚙️ API 설정</b>에서 키를 넣으면 실제 AI와 대화해요</p>
 </aside>
 
 <aside class="panel meet" id="meet" role="dialog" aria-modal="false" aria-labelledby="meetTitle">
@@ -851,6 +1033,7 @@ body.meeting .halo{opacity:1}
       <button class="p-send" type="submit" aria-label="회의 시작">↑</button>
     </form>
     <div class="meet-topics" id="meetTopics" aria-label="추천 주제"></div>
+    <p class="meet-mode" id="meetMode">🎈 <b>데모 회의</b> · 키를 넣으면 셋이 실제로 주고받아요</p>
     <p class="meet-hint">↑ 를 누르면 선택한 멤버가 숲에 모여 차례로 의견을 나누고, 마지막에 회의록으로 정리해요.</p>
   </div>
 
@@ -863,6 +1046,80 @@ body.meeting .halo{opacity:1}
 </aside>
 
 <div class="scrim" id="scrim"></div>
+<div class="api-scrim" id="apiScrim"></div>
+
+<aside class="panel api" id="apiPanel" role="dialog" aria-modal="false" aria-labelledby="apiTitle">
+  <div class="p-head">
+    <div class="p-avatar" aria-hidden="true">🔑</div>
+    <div class="p-id">
+      <h2 id="apiTitle">⚙️ API 설정</h2>
+      <p id="apiSummary">지금은 데모 모드 · 키를 넣으면 실제 AI가 답해요</p>
+    </div>
+    <button class="p-close" id="apiClose" aria-label="API 설정 닫기">✕</button>
+  </div>
+
+  <div class="api-body">
+    <div class="api-field">
+      <label for="geminiKey">제미나이 API 키
+        <span class="tag">Google AI Studio</span>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>
+      </label>
+      <div class="api-input-row">
+        <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="apiNotice">
+        <button class="api-eye" id="geminiEye" type="button" aria-label="제미나이 키 보기" aria-pressed="false">👁</button>
+      </div>
+      <div class="api-model">
+        <span>모델</span>
+        <input id="geminiModel" list="geminiModels" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="제미나이 모델">
+      </div>
+    </div>
+
+    <div class="api-field">
+      <label for="openaiKey">OpenAI(GPT) API 키 <span class="tag">선택</span>
+        <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>
+      </label>
+      <div class="api-input-row">
+        <input id="openaiKey" type="password" placeholder="sk-..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="apiNotice">
+        <button class="api-eye" id="openaiEye" type="button" aria-label="OpenAI 키 보기" aria-pressed="false">👁</button>
+      </div>
+      <div class="api-model">
+        <span>모델</span>
+        <input id="openaiModel" list="openaiModels" value="gpt-4o-mini" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="OpenAI 모델">
+      </div>
+    </div>
+
+    <label class="api-switch" for="lumiFallback">
+      <input type="checkbox" id="lumiFallback">
+      <span>OpenAI 키가 없을 때 <b>루미</b>도 제미나이로 한마디 보태기 <span style="color:var(--ink-dim)">(끄면 루미는 무료 한도 아끼며 쉬어요)</span></span>
+    </label>
+
+    <p class="api-notice" id="apiNotice">
+      <span class="lock">🔒</span> API 키는 <b>내 기기 브라우저(localStorage)에만</b> 저장돼요. 서버에 보관하지 않고, 대화할 때만 Google·OpenAI로 바로 전송됩니다.<br>
+      무료 제미나이 API는 입력 내용이 <b>Google 모델 개선에 쓰일 수</b> 있으니 이름·주소·전화번호 등 개인정보는 빼고 대화해 주세요.
+    </p>
+
+    <datalist id="geminiModels">
+      <option value="gemini-2.5-flash"></option>
+      <option value="gemini-2.5-flash-lite"></option>
+      <option value="gemini-2.5-pro"></option>
+      <option value="gemini-2.0-flash"></option>
+    </datalist>
+    <datalist id="openaiModels">
+      <option value="gpt-4o-mini"></option>
+      <option value="gpt-4.1-mini"></option>
+      <option value="gpt-4o"></option>
+    </datalist>
+  </div>
+
+  <div class="api-foot">
+    <div class="api-acts">
+      <button class="btn-soft primary" id="apiSave" type="button">키 저장</button>
+      <button class="btn-soft" id="apiTest" type="button">연결 테스트</button>
+      <button class="btn-soft" id="apiClear" type="button">모두 지우기</button>
+    </div>
+    <p class="api-test" id="apiTestMsg" aria-live="polite">키를 넣고 <b>키 저장</b>을 누르면 바로 실제 AI로 대화해요.</p>
+  </div>
+</aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="padding:20px">이 프로토타입은 자바스크립트가 필요해요.</noscript>
@@ -1012,6 +1269,26 @@ const meetTopicsEl  = document.getElementById('meetTopics');
 const meetCountEl   = document.getElementById('meetCount');
 const meetCtaEl     = document.getElementById('meetCta');
 const pActsEl       = document.getElementById('pActs');
+const pNoteEl       = document.getElementById('pNote');
+const meetModeEl    = document.getElementById('meetMode');
+
+/* API 설정 */
+const apiPanelEl    = document.getElementById('apiPanel');
+const apiScrimEl    = document.getElementById('apiScrim');
+const apiStateEl    = document.getElementById('apiState');
+const apiStateTxt   = document.getElementById('apiStateTxt');
+const apiSummaryEl  = document.getElementById('apiSummary');
+const apiTestMsgEl  = document.getElementById('apiTestMsg');
+const apiSaveBtn    = document.getElementById('apiSave');
+const apiTestBtn    = document.getElementById('apiTest');
+const apiClearBtn   = document.getElementById('apiClear');
+const geminiKeyEl   = document.getElementById('geminiKey');
+const geminiModelEl = document.getElementById('geminiModel');
+const geminiEyeEl   = document.getElementById('geminiEye');
+const openaiKeyEl   = document.getElementById('openaiKey');
+const openaiModelEl = document.getElementById('openaiModel');
+const openaiEyeEl   = document.getElementById('openaiEye');
+const lumiToggleEl  = document.getElementById('lumiFallback');
 
 let focus = 'all';
 let cam = { k: 1, tx: 0, ty: 0 };
@@ -1229,10 +1506,11 @@ function renderMessages(){
   logEl.scrollTop = logEl.scrollHeight;
 }
 
-function appendBubble(who, text, scroll = true){
+function appendBubble(who, text, scroll = true, kind){
   const c = CHARS[panelChar];
   const wrap = document.createElement('div');
   wrap.className = 'msg ' + (who === 'me' ? 'me' : 'them');
+  if (kind) wrap.classList.add(kind);
   if (who === 'them'){
     const who1 = document.createElement('span');
     who1.className = 'who';
@@ -1293,6 +1571,7 @@ function openChar(key){
   if (!c.msgs.length) c.msgs.push({ who:'them', text:c.greet });
   renderMessages();
   renderQuick();
+  pNoteEl.innerHTML = panelNote(key);
 
   panelEl.classList.add('open');
   if (isMobile()) document.body.classList.add('panel-open-mobile');
@@ -1312,7 +1591,389 @@ function closePanel(skipCam){
 }
 
 /* ============================================================
-   5. 데모 응답 엔진 (4단계에서 실제 API로 교체할 자리)
+   4-B. API 설정 저장소 · 실제 AI 연결 (4단계)
+   - 키는 이 브라우저 localStorage에만 저장한다. 코드에 어떤 키도 넣지 않는다.
+   - 키가 없으면 아래 5번 데모 엔진이 100% 그대로 동작한다.
+   ============================================================ */
+const API_STORE = 'forest-ai-office.api.v1';
+const API_DEFAULTS = {
+  geminiKey:'', geminiModel:'gemini-2.5-flash',
+  openaiKey:'', openaiModel:'gpt-4o-mini',
+  lumiFallback:false
+};
+let CFG = { ...API_DEFAULTS };
+
+const API_PERSONA = {
+  tamong:{
+    role:'총괄 비서 · 팀장',
+    style:'차분하고 다정한 팀장 말투. 일을 순서대로 정리하고 범위·기한·다음 할 일을 짚어 줘.',
+    meeting:'회의 진행자로서 순서를 잡고 마지막에 결론을 정리하는 역할이야.'
+  },
+  gem:{
+    role:'리서치·시각화 담당',
+    style:'근거와 숫자를 먼저 놓는 차분한 말투. 비교·표·지표 이야기를 좋아해.',
+    meeting:'회의에서 자료와 숫자 근거를 대는 역할이야.'
+  },
+  lumi:{
+    role:'기획·아이디어 담당 (무료 한도를 아끼는 캐릭터)',
+    style:'부드럽고 감성적인 말투. 아이디어를 하나씩 던지고 한도·휴식을 가끔 언급해.',
+    meeting:'회의에서 아이디어와 문구를 보태는 역할이야.'
+  }
+};
+
+function loadCfg(){
+  try{
+    const raw = localStorage.getItem(API_STORE);
+    if (!raw) return;
+    const o = JSON.parse(raw) || {};
+    CFG = {
+      geminiKey:   typeof o.geminiKey === 'string' ? o.geminiKey.trim() : '',
+      geminiModel: (typeof o.geminiModel === 'string' && o.geminiModel.trim()) || API_DEFAULTS.geminiModel,
+      openaiKey:   typeof o.openaiKey === 'string' ? o.openaiKey.trim() : '',
+      openaiModel: (typeof o.openaiModel === 'string' && o.openaiModel.trim()) || API_DEFAULTS.openaiModel,
+      lumiFallback: !!o.lumiFallback
+    };
+  }catch(e){ /* 저장된 값이 깨졌으면 데모 모드로 시작 */ }
+}
+function persistCfg(){
+  try{ localStorage.setItem(API_STORE, JSON.stringify(CFG)); return true; }
+  catch(e){ return false; }
+}
+
+const hasGemini = () => !!CFG.geminiKey;
+const hasOpenAI = () => !!CFG.openaiKey;
+
+function apiMode(){
+  const g = hasGemini(), o = hasOpenAI();
+  if (g && o) return 'full';
+  if (g) return 'gemini';
+  if (o) return 'openai';
+  return 'demo';
+}
+function apiModeSummary(){
+  const g = hasGemini(), o = hasOpenAI();
+  if (!g && !o) return '지금은 데모 모드 · 키를 넣으면 실제 AI가 답해요';
+  if (g && o)  return '제미나이 + OpenAI 연결됨 · 셋 다 실제로 답해요';
+  if (g)       return '제미나이 연결됨 · 타몽·젬이 실제로 답해요' + (CFG.lumiFallback ? ' (루미도 제미나이로)' : '');
+  return 'OpenAI 연결됨 · 타몽·루미가 실제로 답해요';
+}
+
+/* 캐릭터별로 어떤 모델을 부를지: 타몽·젬은 제미나이 우선, 루미는 OpenAI 우선 */
+function providerFor(key){
+  if (key === 'lumi'){
+    if (hasOpenAI()) return 'openai';
+    if (hasGemini() && CFG.lumiFallback) return 'gemini';
+    return null;                       // 무료 한도 아끼는 중 (데모)
+  }
+  if (hasGemini()) return 'gemini';
+  if (hasOpenAI()) return 'openai';
+  return null;
+}
+function providersForMeeting(parts){
+  const map = {};
+  parts.forEach(k => { const p = providerFor(k); if (p) map[k] = p; });
+  return map;
+}
+
+/* ---------- 오류 → 친절한 한국어 안내 ---------- */
+class ApiError extends Error{
+  constructor(provider, kind, status, detail){
+    super(kind);
+    this.provider = provider; this.kind = kind;
+    this.status = status; this.detail = detail || '';
+  }
+}
+const errProviderName = p => (p === 'openai' ? 'OpenAI' : '제미나이');
+function friendlyError(err){
+  const p = errProviderName(err && err.provider);
+  const kind = (err && err.kind) || 'bad';
+  let msg;
+  if (kind === 'auth')         msg = `🔑 ${p} 키가 거부됐어요. ⚙️ API 설정에서 키를 다시 확인해 주세요.`;
+  else if (kind === 'quota')   msg = `⏳ ${p} 사용량이 한도를 넘었어요. 잠시 뒤 다시 시도하거나 설정에서 모델을 바꿔 보세요.`;
+  else if (kind === 'model')   msg = `🧭 ${p} 모델 이름을 찾을 수 없어요. ⚙️ API 설정의 모델을 확인해 주세요.`;
+  else if (kind === 'network') msg = `📡 ${p}에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.`;
+  else if (kind === 'server')  msg = `🌧️ ${p} 쪽에 잠깐 문제가 생겼어요. 조금 뒤 다시 시도해 주세요.`;
+  else                          msg = `⚠️ ${p} 응답을 받지 못했어요. 다시 한 번 보내 볼까요?`;
+  if (err && err.status) msg += ` (오류 ${err.status})`;
+  return msg;
+}
+
+async function fetchJson(url, init, provider, timeoutMs = 60000){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  let res;
+  try{
+    res = await fetch(url, { ...init, signal: ctl.signal });
+  }catch(e){
+    clearTimeout(timer);
+    throw new ApiError(provider, 'network', 0, (e && e.message) || 'fetch failed');
+  }
+  clearTimeout(timer);
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  if (!res.ok){
+    const s = res.status;
+    const kind = (s === 400 || s === 401 || s === 403) ? 'auth'
+      : s === 429 ? 'quota'
+      : s === 404 ? 'model'
+      : s >= 500 ? 'server' : 'bad';
+    const detail = (data && data.error && (data.error.message || data.error.status)) || '';
+    throw new ApiError(provider, kind, s, String(detail).slice(0, 160));
+  }
+  return data;
+}
+
+/* Gemini REST: POST v1beta/models/{model}:generateContent?key=... */
+async function geminiGenerate({ system, messages, model, maxTokens = 420, temperature = 0.85 }){
+  const m = String(model || CFG.geminiModel || API_DEFAULTS.geminiModel).trim();
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(m) + ':generateContent?key=' + encodeURIComponent(CFG.geminiKey);
+  const contents = [];
+  (messages || []).forEach(msg => {
+    const text = String((msg && msg.text) || '').trim();
+    if (!text) return;
+    const role = msg.role === 'assistant' ? 'model' : 'user';
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) last.parts[0].text += '\n' + text;
+    else contents.push({ role, parts: [{ text }] });
+  });
+  if (!contents.length) contents.push({ role:'user', parts:[{ text:'안녕하세요' }] });
+  if (contents[0].role !== 'user') contents.unshift({ role:'user', parts:[{ text:'안녕하세요' }] });
+
+  const body = { contents, generationConfig: { temperature, maxOutputTokens: maxTokens } };
+  if (system) body.systemInstruction = { parts: [{ text: system }] };
+
+  const data = await fetchJson(url, {
+    method:'POST',
+    headers: { 'Content-Type':'application/json' },
+    body: JSON.stringify(body)
+  }, 'gemini');
+
+  const cand = data && data.candidates && data.candidates[0];
+  const parts = (cand && cand.content && cand.content.parts) || [];
+  const text = parts.map(p => (p && p.text) || '').join('').trim();
+  if (!text){
+    const block = data && data.promptFeedback && data.promptFeedback.blockReason;
+    throw new ApiError('gemini', block ? 'bad' : 'bad', 0, block || 'empty');
+  }
+  return text;
+}
+
+/* OpenAI REST: POST v1/chat/completions */
+async function openaiChat({ system, messages, model, maxTokens = 420, temperature = 0.85 }){
+  const m = String(model || CFG.openaiModel || API_DEFAULTS.openaiModel).trim();
+  const msgs = [];
+  if (system) msgs.push({ role:'system', content: system });
+  (messages || []).forEach(msg => {
+    const text = String((msg && msg.text) || '').trim();
+    if (!text) return;
+    msgs.push({ role: msg.role === 'assistant' ? 'assistant' : 'user', content: text });
+  });
+  if (!msgs.some(x => x.role !== 'system')) msgs.push({ role:'user', content:'안녕하세요' });
+
+  const data = await fetchJson('https://api.openai.com/v1/chat/completions', {
+    method:'POST',
+    headers: { 'Content-Type':'application/json', 'Authorization': 'Bearer ' + CFG.openaiKey },
+    body: JSON.stringify({ model: m, messages: msgs, temperature, max_tokens: maxTokens })
+  }, 'openai');
+
+  const text = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+  if (!String(text).trim()) throw new ApiError('openai', 'bad', 0, 'empty');
+  return String(text).trim();
+}
+
+const askModel = (provider, opts) => (provider === 'openai' ? openaiChat(opts) : geminiGenerate(opts));
+
+/* ---------- 캐릭터 페르소나 프롬프트 ---------- */
+function charSystemPrompt(key){
+  const p = API_PERSONA[key];
+  return [
+    `너는 ‘숲속 AI 오피스’에서 일하는 팀원 ‘${CHARS[key].name}’이야. 역할은 ${p.role}.`,
+    `성격과 말투: ${p.style}`,
+    `너의 강점: ${p.meeting}`,
+    `지금 위치: ${ZONES[CHARS[key].zone].name}.`,
+    '지금은 사용자(규나 님)의 말에 바로 답하는 대화 중이야.',
+    '규칙:',
+    '- 항상 한국어 존댓말. 2~4문장(최대 5문장), 이모지는 1~2개만.',
+    '- 실제로 하지 않은 일(결제·예약·전송·업로드)을 했다고 말하지 마. 대신 다음 단계를 제안해.',
+    '- 사용자가 이름·주소·전화번호 같은 개인정보를 말해도 되풀이하거나 저장하지 마.',
+    '- 마크다운 제목(#)·표·불릿 기호는 쓰지 마. 줄바꿈은 문단 나눌 때만.',
+    '- AI 모델이나 API라는 설명은 굳이 하지 말고 캐릭터로 답해.'
+  ].join('\n');
+}
+
+const INTENT_LABEL = {
+  task:'단발성 업무 지시', routine:'매일 반복되는 루틴 등록',
+  meet:'셋이 모여 하는 회의', rest:'잠깐 쉬는 시간'
+};
+
+async function apiCharReply(key, text, intent, provider){
+  const c = CHARS[key];
+  const msgs = c.msgs.slice(0, -1)                 // 방금 넣은 내 말 제외
+    .filter(m => m.text && m.text.length <= 1200)
+    .slice(-10)
+    .map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', text: m.text }));
+  msgs.push({ role:'user', text });
+  const system = charSystemPrompt(key) +
+    `\n- 지금 사용자의 말은 ‘${INTENT_LABEL[intent] || '일반 대화'}’에 해당해. 그 상황에 맞게 답해.`;
+  return askModel(provider, { system, messages: msgs, maxTokens: 420, temperature: 0.85 });
+}
+
+/* ---------- 설정 패널 열기/닫기 · 저장 · 테스트 ---------- */
+function setApiTestMsg(text, cls){
+  apiTestMsgEl.textContent = text;
+  apiTestMsgEl.className = 'api-test' + (cls ? ' ' + cls : '');
+}
+
+function panelNote(key){
+  const p = providerFor(key);
+  if (p === 'gemini') return '🟢 <b>제미나이</b>로 실제 대화 중 · 키는 이 기기에만 저장돼요';
+  if (p === 'openai') return '🟢 <b>OpenAI</b>로 실제 대화 중 · 키는 이 기기에만 저장돼요';
+  if (key === 'lumi' && hasGemini()) return '🌙 <b>무료 한도 아끼는 중</b> · 설정에서 OpenAI 키나 루미 대타를 켜면 대화해요';
+  return '지금은 <b>데모 응답</b>이에요 · ⚙️ API 설정에서 키를 넣으면 실제 AI와 대화해요';
+}
+
+function renderApiBadge(){
+  const mode = apiMode();
+  apiStateEl.classList.toggle('demo', mode === 'demo');
+  apiStateEl.classList.toggle('live', mode !== 'demo');
+  apiStateTxt.textContent = mode === 'demo' ? '데모 모드' : '실제 AI 연결됨';
+  apiStateEl.title = mode === 'demo'
+    ? '키가 없어서 데모 응답으로 답해요 · 눌러서 API를 연결하세요'
+    : '연결됨 · ' + apiModeSummary();
+  if (apiSummaryEl) apiSummaryEl.textContent = apiModeSummary();
+  renderMeetMode();
+  if (panelChar && pNoteEl) pNoteEl.innerHTML = panelNote(panelChar);
+}
+
+function renderMeetMode(){
+  if (!meetModeEl) return;
+  const parts = MEMBER_ORDER.filter(k => members.has(k));
+  const map = providersForMeeting(parts);
+  const who = parts.filter(k => map[k]);
+  meetModeEl.classList.toggle('live', who.length > 0);
+  if (who.length){
+    meetModeEl.innerHTML = '🟢 <b>실제 AI 회의</b> · ' + who.map(k => CHARS[k].name).join('·') +
+      ' 발언은 실제 모델이 해요' + (who.length < parts.length ? ' · 나머지는 데모' : ' · 발언마다 순서대로 호출해요');
+  } else {
+    meetModeEl.innerHTML = '🎈 <b>데모 회의</b> · 키를 넣으면 셋이 실제로 주고받아요';
+  }
+}
+
+function paintApiForm(){
+  geminiKeyEl.value = CFG.geminiKey;
+  geminiModelEl.value = CFG.geminiModel;
+  openaiKeyEl.value = CFG.openaiKey;
+  openaiModelEl.value = CFG.openaiModel;
+  lumiToggleEl.checked = !!CFG.lumiFallback;
+  geminiKeyEl.type = 'password'; openaiKeyEl.type = 'password';
+  geminiEyeEl.classList.remove('on'); openaiEyeEl.classList.remove('on');
+  geminiEyeEl.textContent = '👁'; openaiEyeEl.textContent = '👁';
+  geminiEyeEl.setAttribute('aria-pressed', 'false');
+  openaiEyeEl.setAttribute('aria-pressed', 'false');
+  renderApiBadge();
+  setApiTestMsg(hasGemini() || hasOpenAI()
+      ? '저장된 키를 이 기기에서만 불러왔어요. 연결 테스트로 한 번 확인해 보세요.'
+      : '키를 넣고 키 저장을 누르면 바로 실제 AI로 대화해요.', '');
+}
+
+function openApi(){
+  if (panelEl.classList.contains('open')) closePanel(true);
+  paintApiForm();
+  apiPanelEl.classList.add('open');
+  document.body.classList.add('api-open');
+  apiStateEl.setAttribute('aria-expanded', 'true');
+}
+function closeApi(){
+  apiPanelEl.classList.remove('open');
+  document.body.classList.remove('api-open');
+  apiStateEl.setAttribute('aria-expanded', 'false');
+}
+
+function readApiInputs(){
+  return {
+    geminiKey: geminiKeyEl.value.trim(),
+    geminiModel: geminiModelEl.value.trim() || API_DEFAULTS.geminiModel,
+    openaiKey: openaiKeyEl.value.trim(),
+    openaiModel: openaiModelEl.value.trim() || API_DEFAULTS.openaiModel,
+    lumiFallback: !!lumiToggleEl.checked
+  };
+}
+
+function saveApiSettings(){
+  CFG = readApiInputs();
+  const stored = persistCfg();
+  geminiModelEl.value = CFG.geminiModel;
+  openaiModelEl.value = CFG.openaiModel;
+  renderApiBadge();
+  const hint = [];
+  if (CFG.geminiKey && CFG.geminiKey.indexOf('AIza') !== 0) hint.push('제미나이 키는 보통 AIza로 시작해요');
+  if (CFG.openaiKey && CFG.openaiKey.indexOf('sk-') !== 0) hint.push('OpenAI 키는 보통 sk-로 시작해요');
+  if (!stored){
+    setApiTestMsg('⚠️ 이 브라우저에서는 저장이 막혔어요(시크릿 모드 등). 이번 창에서만 키를 써요.', 'err');
+    showToast('⚠️ 저장 실패 — 이번 창에서만 적용돼요', 3400);
+  } else if (!CFG.geminiKey && !CFG.openaiKey){
+    setApiTestMsg('키를 비웠어요. 데모 모드로 돌아갔습니다.', 'ok');
+    showToast('🧹 키를 비웠어요 — 데모 모드', 3000);
+  } else {
+    setApiTestMsg('🔑 이 기기에 저장했어요 · ' + apiModeSummary() +
+      (hint.length ? '\n(참고: ' + hint.join(', ') + ')' : ''), hint.length ? '' : 'ok');
+    showToast('🔑 키를 이 기기에 저장했어요', 3000);
+  }
+}
+
+function clearApiSettings(){
+  CFG = { ...API_DEFAULTS };
+  try{ localStorage.removeItem(API_STORE); }catch(e){}
+  paintApiForm();
+  setApiTestMsg('모든 키를 지웠어요. 이제 데모 모드로 답해요.', 'ok');
+  showToast('🧹 저장한 키를 모두 지웠어요 — 데모 모드', 3200);
+}
+
+async function testApiConnection(){
+  const draft = readApiInputs();
+  if (!draft.geminiKey && !draft.openaiKey){
+    setApiTestMsg('먼저 제미나이 또는 OpenAI 키를 넣어 주세요.', 'err');
+    return;
+  }
+  apiTestBtn.disabled = true;
+  apiTestBtn.textContent = '테스트 중…';
+  setApiTestMsg('⏳ 연결을 확인하는 중…', '');
+  const prev = { ...CFG };
+  CFG = { ...draft };
+  const lines = [];
+  let allOk = true;
+  try{
+    if (draft.geminiKey){
+      try{
+        const t = await geminiGenerate({
+          system: '너는 연결 확인용 도우미야. 짧게만 답해.',
+          messages: [{ role:'user', text:'연결 확인이라고만 짧게 답해 줘.' }],
+          maxTokens: 24, temperature: 0
+        });
+        lines.push('✅ 제미나이 OK · ' + draft.geminiModel + ' · “' + t.replace(/\s+/g, ' ').slice(0, 30) + '”');
+      }catch(e){ allOk = false; lines.push('❌ 제미나이 실패 — ' + friendlyError(e)); }
+    }
+    if (draft.openaiKey){
+      try{
+        const t = await openaiChat({
+          system: '너는 연결 확인용 도우미야. 짧게만 답해.',
+          messages: [{ role:'user', text:'연결 확인이라고만 짧게 답해 줘.' }],
+          maxTokens: 24, temperature: 0
+        });
+        lines.push('✅ OpenAI OK · ' + draft.openaiModel + ' · “' + t.replace(/\s+/g, ' ').slice(0, 30) + '”');
+      }catch(e){ allOk = false; lines.push('❌ OpenAI 실패 — ' + friendlyError(e)); }
+    }
+  }finally{
+    CFG = prev;
+    apiTestBtn.disabled = false;
+    apiTestBtn.textContent = '연결 테스트';
+  }
+  setApiTestMsg(lines.join('\n'), allOk ? 'ok' : 'err');
+}
+
+/* ============================================================
+   5. 데모 응답 엔진 (키가 없을 때 100% 그대로 동작)
    ============================================================ */
 function detectIntent(text){
   const s = text.replace(/\s+/g, '');
@@ -1332,6 +1993,22 @@ function demoReply(key, intent, text){
 }
 
 let sending = false;
+
+/* 답변 뒤 구역 이동·회의실 호출 (데모·실제 공통) */
+function afterReply(key, intent, text){
+  if (intent === 'meet'){
+    openMeeting({ topic: cleanTopic(text) || TOPIC_IDEAS[0], autostart: true });
+    return;
+  }
+  const zoneKey = INTENT_ZONE[intent];
+  const moved = moveTo(key, zoneKey, { silent:true });
+  if (moved){
+    const z = ZONES[zoneKey];
+    showToast(isMobile() ? `${z.emoji} ${CHARS[key].name} → ${z.name}` : `${z.emoji} ${CHARS[key].name} → ${z.name} · ${CHARS[key].status[zoneKey]}`, 3000);
+    if (isMobile()) setFocus(zoneKey);   // 모바일은 이동한 곳을 비춰 주기
+  }
+}
+
 function sendMessage(raw){
   if (!panelChar || sending) return;
   const text = (raw !== undefined ? raw : inputEl.value).trim();
@@ -1345,32 +2022,54 @@ function sendMessage(raw){
   sending = true;
   if (isMobile()) inputEl.blur();
 
-  showTyping();
   const intent = detectIntent(text);
-  const delay = 620 + Math.random() * 380;
+  showTyping();
 
-  setTimeout(() => {
+  // 키가 없으면 3단계 데모 시뮬레이션이 그대로 돈다
+  if (!providerFor(key)){
+    const delay = 620 + Math.random() * 380;
+    setTimeout(() => {
+      hideTyping();
+      if (panelChar !== key){ sending = false; return; }   // 그 사이 창을 닫았다면
+      const reply = demoReply(key, intent, text);
+      c.msgs.push({ who:'them', text: reply });
+      appendBubble('them', reply);
+      sayChar(key, reply, 3800);
+      sending = false;
+      afterReply(key, intent, text);
+    }, delay);
+    return;
+  }
+
+  sendReal(key, text, intent, providerFor(key));
+}
+
+/* 실제 API로 답하기 (실패하면 친절한 안내 + 데모 답변으로 이어 줌) */
+async function sendReal(key, text, intent, provider){
+  const c = CHARS[key];
+  try{
+    const reply = await apiCharReply(key, text, intent, provider);
     hideTyping();
-    if (panelChar !== key){ sending = false; return; }   // 그 사이 창을 닫았다면
-    const reply = demoReply(key, intent, text);
+    if (panelChar !== key){ sending = false; return; }
     c.msgs.push({ who:'them', text: reply });
     appendBubble('them', reply);
-    sayChar(key, reply, 3800);
+    sayChar(key, reply, 4200);
     sending = false;
-
-    if (intent === 'meet'){
-      openMeeting({ topic: cleanTopic(text) || TOPIC_IDEAS[0], autostart: true });
-      return;
-    }
-
-    const zoneKey = INTENT_ZONE[intent];
-    const moved = moveTo(key, zoneKey, { silent:true });
-    if (moved){
-      const z = ZONES[zoneKey];
-      showToast(isMobile() ? `${z.emoji} ${c.name} → ${z.name}` : `${z.emoji} ${c.name} → ${z.name} · ${c.status[zoneKey]}`, 3000);
-      if (isMobile()) setFocus(zoneKey);   // 모바일은 이동한 곳을 비춰 주기
-    }
-  }, delay);
+    afterReply(key, intent, text);
+  }catch(err){
+    hideTyping();
+    if (panelChar !== key){ sending = false; return; }
+    const note = friendlyError(err);
+    c.msgs.push({ who:'them', text: note });
+    appendBubble('them', note, true, 'err');
+    const demo = demoReply(key, intent, text);
+    c.msgs.push({ who:'them', text: demo });
+    appendBubble('them', demo);
+    sayChar(key, demo, 3600);
+    sending = false;
+    showToast('⚠️ 실제 AI 응답에 실패해서 데모로 답했어요', 3400);
+    afterReply(key, intent, text);
+  }
 }
 
 /* ============================================================
@@ -1382,7 +2081,8 @@ const MEMBER_MIN = 2;
 const MEMBER_ORDER = ['tamong', 'gem', 'lumi'];
 const MEMBER_ROLE = { tamong:'총괄·정리', gem:'리서치·시각화', lumi:'기획·아이디어' };
 const members = new Set(MEMBER_ORDER);
-const MEET = { active:false, done:false, topicTxt:'', participants:[], turns:[], minutes:null, token:0 };
+const MEET = { active:false, done:false, topicTxt:'', participants:[], turns:[], minutes:null, token:0,
+               mode:'demo', providers:{}, step:'' };
 
 const TOPIC_IDEAS = [
   '이번 주 체험단 우선순위 정하기',
@@ -1546,6 +2246,7 @@ function renderMembers(){
     b.setAttribute('aria-pressed', String(on));
   });
   meetCountEl.textContent = `(${members.size}명 선택)`;
+  renderMeetMode();
 }
 
 /* ---------- 회의실 열기 / 세팅 ---------- */
@@ -1555,6 +2256,7 @@ function showSetup(){
   meetLogEl.innerHTML = '';
   meetStatusEl.textContent = '주제를 정하면 선택한 멤버가 모여 이야기해요';
   meetSubEl.textContent = participantsLabel(members) + '가 모여 논의해요';
+  renderMeetMode();
 }
 
 function openMeeting(opts = {}){
@@ -1584,6 +2286,9 @@ function startMeeting(raw){
   MEET.active = true; MEET.done = false; MEET.token++;
   MEET.topicTxt = topic; MEET.participants = parts;
   MEET.turns = built.turns; MEET.minutes = built.minutes;
+  MEET.providers = providersForMeeting(parts);
+  MEET.mode = Object.keys(MEET.providers).length ? 'real' : 'demo';
+  MEET.step = '';
 
   meetSetupEl.hidden = true;
   meetFootEl.hidden = true;
@@ -1606,7 +2311,162 @@ function startMeeting(raw){
 /* ---------- 회의 진행 ---------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function runMeeting(token){
+function runMeeting(token){
+  if (MEET.mode === 'real' && Object.keys(MEET.providers).length) return runMeetingReal(token);
+  return runMeetingDemo(token);
+}
+
+/* 실제 AI 회의: 발언 순서대로 이전 발언을 프롬프트에 담아 호출한다 */
+async function runMeetingReal(token){
+  const parts = MEET.participants.slice();
+  const leader = parts.includes('tamong') ? 'tamong' : parts[0];
+  const plan = [{ char: leader, phase:'open' }];
+  parts.forEach(k => { if (k !== leader) plan.push({ char: k, phase:'talk' }); });
+  plan.push({ char: leader, phase:'close' });
+  MEET.turns = plan.map(p => ({ char: p.char, text: '' }));
+
+  const fallback = buildMeeting(MEET.topicTxt, parts);
+  const transcript = [];
+  let minutes = null;
+
+  for (let i = 0; i < plan.length; i++){
+    if (token !== MEET.token || !MEET.active) return;
+    const step = plan[i];
+    const c = CHARS[step.char];
+    const provider = MEET.providers[step.char];
+
+    meetTyping(step.char);
+    MEET.step = `${i + 1}/${plan.length}`;
+    meetStatusEl.innerHTML = `🌿 회의 중… (<b>${c.name}</b> 생각 중 · ${MEET.step})`;
+    meetSubEl.textContent = `${parts.map(k => CHARS[k].name).join(' · ')} 회의 · 실제 AI`;
+    const t0 = Date.now();
+
+    let text = null, isDemo = false;
+    if (provider){
+      try{
+        text = await askMeetingTurn({ step, plan, transcript, parts, provider, topic: MEET.topicTxt });
+      }catch(err){
+        if (token !== MEET.token || !MEET.active) return;
+        hideMeetTyping();
+        meetError(friendlyError(err));
+        meetStatusEl.innerHTML = '⚠️ 실제 AI 응답이 끊쳐서 남은 발언은 데모로 채우고 회의록을 정리했어요';
+        await runDemoTurns(token, fallback, i, parts);
+        return;
+      }
+    } else {
+      isDemo = true;
+    }
+    if (!text) text = fallback.turns[Math.min(i, fallback.turns.length - 1)].text;
+
+    const wait = Math.max(0, 380 - (Date.now() - t0));
+    if (wait) await sleep(wait);
+    if (token !== MEET.token || !MEET.active) return;
+    hideMeetTyping();
+
+    let body = text;
+    if (step.phase === 'close'){
+      const parsed = parseMinutes(text, parts, step.char);
+      body = parsed.body;
+      if (parsed.bullets) minutes = parsed.bullets;
+    }
+    meetBubble(step.char, body, { demo: isDemo });
+    clearSays();
+    sayChar(step.char, body, 3200);
+    transcript.push({ char: step.char, text: body });
+  }
+  if (token !== MEET.token || !MEET.active) return;
+  MEET.minutes = {
+    topic: MEET.topicTxt,
+    bullets: minutes || fallback.minutes.bullets,
+    closer: plan[plan.length - 1].char
+  };
+  MEET.step = '';
+  finishMeeting();
+}
+
+/* 한 발언 만들기: 역할·지금까지 발언·다음 발언자를 프롬프트에 넣는다 */
+async function askMeetingTurn({ step, plan, transcript, parts, provider, topic }){
+  const me = step.char;
+  const names = parts.map(k => `${CHARS[k].name}(${MEMBER_ROLE[k]})`).join(', ');
+  const idx = plan.indexOf(step);
+  const next = idx >= 0 && idx + 1 < plan.length ? plan[idx + 1] : null;
+
+  const system = charSystemPrompt(me) + [
+    '',
+    '지금은 숲 회의실 회의 중이야.',
+    '회의 말투: 한국어 존댓말, 실제로 말하듯 자연스럽게 2~4문장, 240자 이내.',
+    '앞사람 발언을 짧게 받아치고 네 역할 관점을 보태. 인사말·자기소개·같은 말 반복 금지.',
+    '숫자·기한·다음 할 일 중 최소 하나를 구체적으로 넣어. 마크다운(#, **, 표) 금지.'
+  ].join('\n');
+
+  const lines = transcript.map(t => `${CHARS[t.char].name}: ${t.text}`).join('\n');
+  const user = [`회의 주제: “${topic}”`, `참여자: ${names}`];
+  user.push(transcript.length ? `지금까지 발언:\n${lines}` : '지금까지 발언: (없음 — 네가 첫 발언이야)');
+
+  if (step.phase === 'open'){
+    user.push(`네가 진행자야. 주제를 열고, 네 관점의 기준을 한 줄, 그리고 다음 발언자 ‘${CHARS[next.char].name}’에게 구체적인 질문을 던져.`);
+  } else if (step.phase === 'close'){
+    user.push('네가 마지막 발언자야. 앞선 의견을 종합해 결론을 2~3문장으로 정리해.');
+    user.push('그리고 바로 다음 줄에 [[회의록]] 이라고만 쓰고, 그 아래 줄부터 “이름|할 일” 형식으로 2~4줄 적어. 이름은 ' +
+      parts.map(k => CHARS[k].name).join('·') + ' 중에서만 골라.');
+  } else {
+    const prev = transcript[transcript.length - 1];
+    user.push(`앞사람(${prev ? CHARS[prev.char].name : '진행자'}) 발언을 받아치며 네 역할 관점의 의견을 내고` +
+      (next ? `, 마지막에 ‘${CHARS[next.char].name}’에게 말을 넘겨.` : ' 정리해.'));
+  }
+
+  return askModel(provider, {
+    system,
+    messages: [{ role:'user', text: user.join('\n') }],
+    maxTokens: step.phase === 'close' ? 560 : 340,
+    temperature: 0.85
+  });
+}
+
+/* 최종 발언에서 [[회의록]] 블록을 떼어 담당자별 항목으로 만든다 */
+function parseMinutes(text, parts, closer){
+  const raw = String(text || '');
+  const marker = '[[회의록]]';
+  const i = raw.indexOf(marker);
+  if (i < 0) return { body: raw, bullets: null };
+  const body = raw.slice(0, i).trim();
+  const tail = raw.slice(i + marker.length);
+  const bullets = [];
+  tail.split(/\n+/).forEach(line => {
+    const s = line.replace(/^[-•*\d.\s]+/, '').replace(/[*_`]/g, '').trim();
+    if (!s) return;
+    const cells = s.split(/\s*[|｜]\s*/);
+    if (cells.length < 2) return;
+    const nameCell = cells[0].trim();
+    const task = cells.slice(1).join(' ').trim();
+    if (!task) return;
+    const key = Object.keys(CHARS).find(k => nameCell.includes(CHARS[k].name));
+    bullets.push({ r: key || closer, t: task.slice(0, 90) });
+  });
+  return { body: body || raw, bullets: bullets.length ? bullets.slice(0, 5) : null };
+}
+
+/* 오류 뒤 남은 발언을 데모 대사로 채우고 회의록까지 마무리 */
+async function runDemoTurns(token, built, fromIdx, parts){
+  const turns = built.turns;
+  for (let j = fromIdx; j < turns.length; j++){
+    if (token !== MEET.token || !MEET.active) return;
+    const t = turns[j];
+    meetTyping(t.char);
+    await sleep(360);
+    if (token !== MEET.token || !MEET.active) return;
+    hideMeetTyping();
+    meetBubble(t.char, t.text, { demo: true });
+    clearSays();
+    sayChar(t.char, t.text, 2600);
+  }
+  if (token !== MEET.token || !MEET.active) return;
+  MEET.minutes = built.minutes;
+  MEET.step = '';
+  finishMeeting();
+}
+
+async function runMeetingDemo(token){
   for (let i = 0; i < MEET.turns.length; i++){
     const turn = MEET.turns[i];
     await sleep(560 + Math.random() * 200);
@@ -1623,13 +2483,24 @@ async function runMeeting(token){
   finishMeeting();
 }
 
-function meetBubble(charKey, text){
+function meetBubble(charKey, text, opts){
   const c = CHARS[charKey];
+  const demo = !!(opts && opts.demo);
   const row = document.createElement('div');
   row.className = 'mm';
   row.dataset.char = charKey;
   row.innerHTML = `<span class="mm-av"><img src="${c.img}" alt=""></span>` +
-    `<span class="mm-body"><span class="mm-who">${c.name} <i>${MEMBER_ROLE[charKey]}</i></span><span class="mm-bubble"></span></span>`;
+    `<span class="mm-body"><span class="mm-who">${c.name} <i>${MEMBER_ROLE[charKey]}${demo ? ' · 데모' : ''}</i></span><span class="mm-bubble"></span></span>`;
+  row.querySelector('.mm-bubble').textContent = text;
+  meetLogEl.appendChild(row);
+  meetLogEl.scrollTo({ top: meetLogEl.scrollHeight, behavior:'smooth' });
+}
+
+/* 회의 중 오류 안내 */
+function meetError(text){
+  const row = document.createElement('div');
+  row.className = 'mm err';
+  row.innerHTML = '<span class="mm-body"><span class="mm-bubble"></span></span>';
   row.querySelector('.mm-bubble').textContent = text;
   meetLogEl.appendChild(row);
   meetLogEl.scrollTo({ top: meetLogEl.scrollHeight, behavior:'smooth' });
@@ -1688,6 +2559,7 @@ function resetMeeting(){
   MEET.token++;
   MEET.active = false; MEET.done = false;
   MEET.turns = []; MEET.minutes = null; MEET.participants = []; MEET.topicTxt = '';
+  MEET.providers = {}; MEET.mode = 'demo'; MEET.step = '';
   hideMeetTyping();
   clearSays();
   showSetup();
@@ -1796,6 +2668,29 @@ pActsEl.addEventListener('click', e => {
   sayChar(key, line, 3600);
 });
 
+// API 설정
+apiStateEl.addEventListener('click', openApi);
+document.getElementById('apiBtn').addEventListener('click', openApi);
+document.getElementById('apiClose').addEventListener('click', closeApi);
+apiScrimEl.addEventListener('click', closeApi);
+apiSaveBtn.addEventListener('click', saveApiSettings);
+apiTestBtn.addEventListener('click', testApiConnection);
+apiClearBtn.addEventListener('click', clearApiSettings);
+apiPanelEl.addEventListener('click', e => e.stopPropagation());
+lumiToggleEl.addEventListener('change', () => { /* 저장은 키 저장 버튼에서 */ });
+
+function bindEye(btn, input){
+  btn.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.classList.toggle('on', show);
+    btn.setAttribute('aria-pressed', String(show));
+    btn.textContent = show ? '🙈' : '👁';
+  });
+}
+bindEye(geminiEyeEl, geminiKeyEl);
+bindEye(openaiEyeEl, openaiKeyEl);
+
 // 회의실
 document.getElementById('pClose').addEventListener('click', closePanel);
 meetCtaEl.addEventListener('click', () => openMeeting());
@@ -1827,6 +2722,7 @@ panelEl.addEventListener('click', e => e.stopPropagation());
 
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (document.body.classList.contains('api-open')){ closeApi(); return; }
   if (meetEl.classList.contains('open')) closeMeeting();
   if (panelEl.classList.contains('open')) closePanel();
 });
@@ -1857,6 +2753,8 @@ Object.keys(CHARS).forEach(updateTagZone);
 Object.keys(ZONES).forEach(layoutZone);
 renderTopics();
 renderMembers();
+loadCfg();
+renderApiBadge();
 cam = targetCam('all');
 paintCam();
 
@@ -1876,12 +2774,25 @@ window.OFFICE = {
       active: MEET.active, done: MEET.done, topic: MEET.topicTxt,
       members: MEET.participants.slice(), turns: MEET.turns.length,
       log: meetLogEl.querySelectorAll('.mm').length,
-      minutes: !!meetLogEl.querySelector('.minutes')
+      minutes: !!meetLogEl.querySelector('.minutes'),
+      mode: MEET.mode, step: MEET.step,
+      realSpeakers: Object.keys(MEET.providers)
     },
-    selectedMembers: MEMBER_ORDER.filter(k => members.has(k))
+    selectedMembers: MEMBER_ORDER.filter(k => members.has(k)),
+    api: {
+      mode: apiMode(), gemini: hasGemini(), openai: hasOpenAI(),
+      lumiFallback: !!CFG.lumiFallback,
+      geminiModel: CFG.geminiModel, openaiModel: CFG.openaiModel,
+      providers: { tamong: providerFor('tamong'), gem: providerFor('gem'), lumi: providerFor('lumi') },
+      panelOpen: apiPanelEl.classList.contains('open')
+    }
   }; },
   openChar, closePanel, setFocus, sendMessage, moveTo,
-  openMeeting, startMeeting, closeMeeting, resetMeeting, buildMeeting, cleanTopic
+  openMeeting, startMeeting, closeMeeting, resetMeeting, buildMeeting, cleanTopic,
+  openApiSettings: openApi, closeApiSettings: closeApi,
+  saveApiSettings, clearApiSettings, testApiConnection,
+  askModel, geminiGenerate, openaiChat,
+  resetChats(){ Object.keys(CHARS).forEach(k => { CHARS[k].msgs.length = 0; }); if (panelChar) renderMessages(); }
 };
 })();
 </script>
