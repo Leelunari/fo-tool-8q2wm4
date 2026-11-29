@@ -864,7 +864,7 @@ body.api-open .toast.show{transform:translate(-50%,0)}
     </div>
 
     <div class="api-group">
-      <button class="api-state demo" id="apiState" type="button" title="키가 없어서 데모 응답으로 답해요 · 눌러서 API를 연결하세요">
+      <button class="api-state demo" id="apiState" type="button" aria-expanded="false" aria-controls="apiPanel" title="키가 없어서 데모 응답으로 답해요 · 눌러서 API를 연결하세요">
         <i class="api-dot" aria-hidden="true"></i><b id="apiStateTxt">데모 모드</b>
       </button>
       <button class="api-btn" id="apiBtn" type="button" aria-haspopup="dialog" aria-controls="apiPanel">⚙️ API<span class="api-btn-full"> 설정</span></button>
@@ -1693,6 +1693,7 @@ function friendlyError(err){
   else if (kind === 'model')   msg = `🧭 ${p} 모델 이름을 찾을 수 없어요. ⚙️ API 설정의 모델을 확인해 주세요.`;
   else if (kind === 'network') msg = `📡 ${p}에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.`;
   else if (kind === 'server')  msg = `🌧️ ${p} 쪽에 잠깐 문제가 생겼어요. 조금 뒤 다시 시도해 주세요.`;
+  else if (kind === 'request') msg = `🧾 ${p}가 요청을 처리하지 못했어요. 모델 이름과 키를 확인해 주세요.`;
   else                          msg = `⚠️ ${p} 응답을 받지 못했어요. 다시 한 번 보내 볼까요?`;
   if (err && err.status) msg += ` (오류 ${err.status})`;
   return msg;
@@ -1713,12 +1714,15 @@ async function fetchJson(url, init, provider, timeoutMs = 60000){
   try{ data = await res.json(); }catch(e){}
   if (!res.ok){
     const s = res.status;
-    const kind = (s === 400 || s === 401 || s === 403) ? 'auth'
+    const detail = String((data && data.error && (data.error.message || data.error.status)) || '');
+    const low = detail.toLowerCase();
+    const kind = (s === 401 || s === 403) ? 'auth'
       : s === 429 ? 'quota'
       : s === 404 ? 'model'
+      : s === 400 ? (/api[ _]?key|credential|permission|unauthor|invalid key/.test(low) ? 'auth'
+                    : /model/.test(low) ? 'model' : 'request')
       : s >= 500 ? 'server' : 'bad';
-    const detail = (data && data.error && (data.error.message || data.error.status)) || '';
-    throw new ApiError(provider, kind, s, String(detail).slice(0, 160));
+    throw new ApiError(provider, kind, s, detail.slice(0, 160));
   }
   return data;
 }
@@ -2435,7 +2439,12 @@ function parseMinutes(text, parts, closer){
   tail.split(/\n+/).forEach(line => {
     const s = line.replace(/^[-•*\d.\s]+/, '').replace(/[*_`]/g, '').trim();
     if (!s) return;
-    const cells = s.split(/\s*[|｜]\s*/);
+    let cells = s.split(/\s*[|｜]\s*/);
+    if (cells.length < 2){
+      // 모델이 “타몽: 할 일”처럼 콜론으로 쓴 경우도 받아 준다
+      const m = s.match(/^(타몽|젬|루미)\s*[:·\-–]\s*(.+)$/);
+      if (m) cells = [m[1], m[2]];
+    }
     if (cells.length < 2) return;
     const nameCell = cells[0].trim();
     const task = cells.slice(1).join(' ').trim();
@@ -2791,7 +2800,7 @@ window.OFFICE = {
   openMeeting, startMeeting, closeMeeting, resetMeeting, buildMeeting, cleanTopic,
   openApiSettings: openApi, closeApiSettings: closeApi,
   saveApiSettings, clearApiSettings, testApiConnection,
-  askModel, geminiGenerate, openaiChat,
+  askModel, geminiGenerate, openaiChat, parseMinutes,
   resetChats(){ Object.keys(CHARS).forEach(k => { CHARS[k].msgs.length = 0; }); if (panelChar) renderMessages(); }
 };
 })();
