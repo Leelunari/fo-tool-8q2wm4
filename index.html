@@ -1070,7 +1070,7 @@ body.api-open .toast.show{transform:translate(-50%,0)}
       </div>
       <div class="api-model">
         <span>모델</span>
-        <input id="geminiModel" list="geminiModels" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="제미나이 모델">
+        <input id="geminiModel" list="geminiModels" value="gemini-3.8-flash" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="제미나이 모델">
       </div>
     </div>
 
@@ -1099,10 +1099,10 @@ body.api-open .toast.show{transform:translate(-50%,0)}
     </p>
 
     <datalist id="geminiModels">
-      <option value="gemini-2.5-flash"></option>
-      <option value="gemini-2.5-flash-lite"></option>
-      <option value="gemini-2.5-pro"></option>
-      <option value="gemini-2.0-flash"></option>
+      <option value="gemini-3.8-flash"></option>
+      <option value="gemini-flash-latest"></option>
+      <option value="gemini-3.1-flash-lite"></option>
+      <option value="gemini-3.1-pro-preview"></option>
     </datalist>
     <datalist id="openaiModels">
       <option value="gpt-4o-mini"></option>
@@ -1597,9 +1597,14 @@ function closePanel(skipCam){
    ============================================================ */
 const API_STORE = 'forest-ai-office.api.v1';
 const API_DEFAULTS = {
-  geminiKey:'', geminiModel:'gemini-2.5-flash',
+  geminiKey:'', geminiModel:'gemini-3.8-flash',
   openaiKey:'', openaiModel:'gpt-4o-mini',
   lumiFallback:false
+};
+/* 구글 정책 변경으로 신규 키에서 사라진 모델명 → 지금 쓰는 모델명.
+   예전에 저장해 둔 사람도 앱을 열면 자동으로 새 기본값으로 옮겨 준다. */
+const API_LEGACY_MODELS = {
+  'gemini-2.5-flash':'gemini-3.8-flash'
 };
 let CFG = { ...API_DEFAULTS };
 
@@ -1633,7 +1638,12 @@ function loadCfg(){
       openaiModel: (typeof o.openaiModel === 'string' && o.openaiModel.trim()) || API_DEFAULTS.openaiModel,
       lumiFallback: !!o.lumiFallback
     };
-  }catch(e){ /* 저장된 값이 깨졌으면 데모 모드로 시작 */ }
+  }catch(e){ /* 저장된 값이 깨졌으면 데모 모드로 시작 */ return; }
+  const legacy = API_LEGACY_MODELS[String(CFG.geminiModel || '').trim().toLowerCase()];
+  if (legacy){
+    CFG.geminiModel = legacy;
+    persistCfg();
+  }
 }
 function persistCfg(){
   try{ localStorage.setItem(API_STORE, JSON.stringify(CFG)); return true; }
@@ -1690,7 +1700,15 @@ function friendlyError(err){
   let msg;
   if (kind === 'auth')         msg = `🔑 ${p} 키가 거부됐어요. ⚙️ API 설정에서 키를 다시 확인해 주세요.`;
   else if (kind === 'quota')   msg = `⏳ ${p} 사용량이 한도를 넘었어요. 잠시 뒤 다시 시도하거나 설정에서 모델을 바꿔 보세요.`;
-  else if (kind === 'model')   msg = `🧭 ${p} 모델 이름을 찾을 수 없어요. ⚙️ API 설정의 모델을 확인해 주세요.`;
+  else if (kind === 'model'){
+    const cur = String(CFG.geminiModel || '').trim();
+    if (err && err.provider === 'gemini'){
+      msg = `🧭 제미나이 모델 이름을 찾을 수 없어요. ⚙️ API 설정에서 모델을 ‘${API_DEFAULTS.geminiModel}’로 바꿔 주세요` +
+            (cur && cur !== API_DEFAULTS.geminiModel ? ` (지금: ${cur})` : '') + '.';
+    } else {
+      msg = `🧭 ${p} 모델 이름을 찾을 수 없어요. ⚙️ API 설정에서 모델을 확인해 주세요.`;
+    }
+  }
   else if (kind === 'network') msg = `📡 ${p}에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.`;
   else if (kind === 'server')  msg = `🌧️ ${p} 쪽에 잠깐 문제가 생겼어요. 조금 뒤 다시 시도해 주세요.`;
   else if (kind === 'request') msg = `🧾 ${p}가 요청을 처리하지 못했어요. 모델 이름과 키를 확인해 주세요.`;

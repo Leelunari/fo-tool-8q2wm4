@@ -46,7 +46,8 @@ scripts/
 
 - 상단 오른쪽 배지: 키가 없으면 **데모 모드**, 하나라도 저장하면 **실제 AI 연결됨**.
 - `⚙️ API 설정`(배지를 눌러도 열림) → 설정 패널
-  - **제미나이 API 키** (`AIza…`) · 모델 기본값 `gemini-2.5-flash` (datаlist로 flash-lite·pro·2.0-flash 선택 가능) · 발급: <https://aistudio.google.com/apikey>
+  - **제미나이 API 키** (`AIza…`) · 모델 기본값 `gemini-3.8-flash` (datalist로 `gemini-flash-latest`·`gemini-3.1-flash-lite`·`gemini-3.1-pro-preview` 선택 가능) · 발급: <https://aistudio.google.com/apikey>
+  - 예전에 저장해 둔 모델명 `gemini-2.5-flash`는 구글 정책으로 신규 키에서 404가 나므로, 앱을 열면 자동으로 `gemini-3.8-flash`로 옮겨 저장합니다.
   - **OpenAI(GPT) API 키** (`sk-…`, 선택) · 모델 기본값 `gpt-4o-mini` · 발급: <https://platform.openai.com/api-keys>
   - **키 저장** / **연결 테스트** / **모두 지우기**
   - 저장 위치는 `localStorage['forest-ai-office.api.v1']` 하나뿐이고, 소스 코드에는 어떤 키도 들어 있지 않습니다.
