@@ -52,6 +52,9 @@ scripts/
   - **키 저장** / **연결 테스트** / **모두 지우기**
   - 저장 위치는 `localStorage['forest-ai-office.api.v1']` 하나뿐이고, 소스 코드에는 어떤 키도 들어 있지 않습니다.
   - 연결 테스트는 입력칸의 키로 실제 1회 호출해 `✅ 제미나이 OK · 모델 · “응답”` 처럼 결과를 보여 줍니다(저장 전 확인 가능).
+  - `gemini-3.8-flash`는 답을 쓰기 전에 thinking 토큰을 먼저 소모하므로, 연결 테스트도 `maxOutputTokens`를 512 이상으로 보냅니다(코드에서 하한 512를 한 번 더 보장). 일반 대화 1024, 숲 회의실 발언 1200.
+  - thinking에 토큰을 다 써 텍스트가 비고 `finishReason`이 `MAX_TOKENS`로 오면, “응답을 받지 못했어요” 대신 **“답을 쓰다가 토큰 한도에서 끊겼어요”**로 이유를 알려 줍니다.
+  - 키 입력칸은 `autocomplete="new-password"` · `autocorrect="off"` · `autocapitalize="off"` · `spellcheck="false"` 로 두어 **모바일 사파리 비밀번호 자동완성이 끼어들지 않게** 했습니다(스크린샷에서 OpenAI 칸에 엉뚱한 값이 채워져 401이 나던 문제).
 
 > 🔒 안내 문구 그대로: API 키는 내 기기 브라우저에만 저장됩니다. 무료 제미나이 API는 입력 내용이 Google 모델 개선에 쓰일 수 있으니 이름·주소·전화번호 등 개인정보는 빼고 대화해 주세요.
 
@@ -115,10 +118,13 @@ python3 scripts/test_live_v3.py --url https://leelunari.github.io/fo-tool-8q2wm4
 - 이미지 전수 로드 · 콘솔 에러 0 · 가로 오버플로 0 (모바일/데스크톱, 설정·회의 열린 상태 포함)
 - 데모 모드 회귀: 루틴·휴식 이동, 숲 회의실 데모 회의 + 회의록, 그리고 **키가 없을 때 API 호출 0건**
 - 설정: 배지 → 패널, 키 저장/지우기, localStorage에만 저장, 문서 HTML에 키 노출 없음, 새로고침 후 유지
-- 연결 테스트: 제미나이/OpenAI 모킹 응답으로 `✅ OK`
+- 연결 테스트: 제미나이/OpenAI 모킹 응답으로 `✅ OK`, 연결 테스트 본문 `maxOutputTokens ≥ 512`
+- 토큰 예산: 캐릭터 대화 `maxOutputTokens ≥ 1024`, 숲 회의실 발언 `≥ 1200`
+- 빈 응답(`finishReason: MAX_TOKENS`) → “토큰 한도에서 끊겼어요” 안내 + 데모 폴백
+- 키 입력칸의 사파리 자동완성 차단 속성(`autocomplete=new-password`, `autocorrect/autocapitalize=off`, `spellcheck=false`)
 - 실제 대화: 타몽(Gemini)·루미(OpenAI)·루미 대타(Gemini) 요청 본문/헤더/쿼리 확인
 - 실제 회의: 호출 4회, **2·3·4번째 프롬프트에 앞사람의 실제 발언이 실려 가는지**, 회의록 파싱
-- 오류: 403 → "키가 거부됐어요", 429 → "한도를 넘었어요" + 데모 폴백
+- 오류: 403 → "키가 거부됐어요", 429 → "한도를 넘었어요", 404 → "모델 이름을 찾을 수 없어요" + 데모 폴백
 
 > Playwright는 `page.route`로 `generativelanguage.googleapis.com`·`api.openai.com`을 가로채 실제 키 없이 검증합니다(스크립트에 진짜 키를 넣지 않음).
 

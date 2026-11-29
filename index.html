@@ -1065,12 +1065,12 @@ body.api-open .toast.show{transform:translate(-50%,0)}
         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>
       </label>
       <div class="api-input-row">
-        <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="apiNotice">
+        <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="apiNotice">
         <button class="api-eye" id="geminiEye" type="button" aria-label="제미나이 키 보기" aria-pressed="false">👁</button>
       </div>
       <div class="api-model">
         <span>모델</span>
-        <input id="geminiModel" list="geminiModels" value="gemini-3.8-flash" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="제미나이 모델">
+        <input id="geminiModel" list="geminiModels" value="gemini-3.8-flash" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="제미나이 모델">
       </div>
     </div>
 
@@ -1079,12 +1079,12 @@ body.api-open .toast.show{transform:translate(-50%,0)}
         <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>
       </label>
       <div class="api-input-row">
-        <input id="openaiKey" type="password" placeholder="sk-..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="apiNotice">
+        <input id="openaiKey" type="password" placeholder="sk-..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="apiNotice">
         <button class="api-eye" id="openaiEye" type="button" aria-label="OpenAI 키 보기" aria-pressed="false">👁</button>
       </div>
       <div class="api-model">
         <span>모델</span>
-        <input id="openaiModel" list="openaiModels" value="gpt-4o-mini" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="OpenAI 모델">
+        <input id="openaiModel" list="openaiModels" value="gpt-4o-mini" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="OpenAI 모델">
       </div>
     </div>
 
@@ -1712,6 +1712,8 @@ function friendlyError(err){
   else if (kind === 'network') msg = `📡 ${p}에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.`;
   else if (kind === 'server')  msg = `🌧️ ${p} 쪽에 잠깐 문제가 생겼어요. 조금 뒤 다시 시도해 주세요.`;
   else if (kind === 'request') msg = `🧾 ${p}가 요청을 처리하지 못했어요. 모델 이름과 키를 확인해 주세요.`;
+  else if (kind === 'length')  msg = `✂️ ${p}가 답을 쓰다가 토큰 한도에서 끊겼어요. 다시 한 번 보내 주세요.`;
+  else if (kind === 'blocked') msg = `🚫 ${p}가 이 내용에는 답하지 않았어요. 말을 조금 바꿔 다시 보내 볼까요?`;
   else                          msg = `⚠️ ${p} 응답을 받지 못했어요. 다시 한 번 보내 볼까요?`;
   if (err && err.status) msg += ` (오류 ${err.status})`;
   return msg;
@@ -1746,8 +1748,10 @@ async function fetchJson(url, init, provider, timeoutMs = 60000){
 }
 
 /* Gemini REST: POST v1beta/models/{model}:generateContent?key=... */
-async function geminiGenerate({ system, messages, model, maxTokens = 420, temperature = 0.85 }){
+async function geminiGenerate({ system, messages, model, maxTokens = 1024, temperature = 0.85 }){
   const m = String(model || CFG.geminiModel || API_DEFAULTS.geminiModel).trim();
+  // gemini-3.8-flash는 답을 쓰기 전에 thinking 토큰을 먼저 씀 → maxOutputTokens가 작으면 빈 응답이 온다.
+  const budget = Math.max(Number(maxTokens) || 0, 512);
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
     encodeURIComponent(m) + ':generateContent?key=' + encodeURIComponent(CFG.geminiKey);
   const contents = [];
@@ -1762,7 +1766,7 @@ async function geminiGenerate({ system, messages, model, maxTokens = 420, temper
   if (!contents.length) contents.push({ role:'user', parts:[{ text:'안녕하세요' }] });
   if (contents[0].role !== 'user') contents.unshift({ role:'user', parts:[{ text:'안녕하세요' }] });
 
-  const body = { contents, generationConfig: { temperature, maxOutputTokens: maxTokens } };
+  const body = { contents, generationConfig: { temperature, maxOutputTokens: budget } };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
 
   const data = await fetchJson(url, {
@@ -1774,9 +1778,12 @@ async function geminiGenerate({ system, messages, model, maxTokens = 420, temper
   const cand = data && data.candidates && data.candidates[0];
   const parts = (cand && cand.content && cand.content.parts) || [];
   const text = parts.map(p => (p && p.text) || '').join('').trim();
+  const finish = String((cand && cand.finishReason) || '');
   if (!text){
     const block = data && data.promptFeedback && data.promptFeedback.blockReason;
-    throw new ApiError('gemini', block ? 'bad' : 'bad', 0, block || 'empty');
+    if (block) throw new ApiError('gemini', 'blocked', 0, block);
+    if (finish === 'MAX_TOKENS') throw new ApiError('gemini', 'length', 0, 'MAX_TOKENS');
+    throw new ApiError('gemini', 'bad', 0, finish || 'empty');
   }
   return text;
 }
@@ -1838,7 +1845,7 @@ async function apiCharReply(key, text, intent, provider){
   msgs.push({ role:'user', text });
   const system = charSystemPrompt(key) +
     `\n- 지금 사용자의 말은 ‘${INTENT_LABEL[intent] || '일반 대화'}’에 해당해. 그 상황에 맞게 답해.`;
-  return askModel(provider, { system, messages: msgs, maxTokens: 420, temperature: 0.85 });
+  return askModel(provider, { system, messages: msgs, maxTokens: 1024, temperature: 0.85 });
 }
 
 /* ---------- 설정 패널 열기/닫기 · 저장 · 테스트 ---------- */
@@ -1971,7 +1978,7 @@ async function testApiConnection(){
         const t = await geminiGenerate({
           system: '너는 연결 확인용 도우미야. 짧게만 답해.',
           messages: [{ role:'user', text:'연결 확인이라고만 짧게 답해 줘.' }],
-          maxTokens: 24, temperature: 0
+          maxTokens: 512, temperature: 0
         });
         lines.push('✅ 제미나이 OK · ' + draft.geminiModel + ' · “' + t.replace(/\s+/g, ' ').slice(0, 30) + '”');
       }catch(e){ allOk = false; lines.push('❌ 제미나이 실패 — ' + friendlyError(e)); }
@@ -2440,7 +2447,7 @@ async function askMeetingTurn({ step, plan, transcript, parts, provider, topic }
   return askModel(provider, {
     system,
     messages: [{ role:'user', text: user.join('\n') }],
-    maxTokens: step.phase === 'close' ? 560 : 340,
+    maxTokens: 1200,
     temperature: 0.85
   });
 }
