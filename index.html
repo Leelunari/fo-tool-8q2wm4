@@ -2630,6 +2630,7 @@ function meetingTranscript(){
   out.push('[발언]');
   meetLogEl.querySelectorAll('.mm').forEach(row => {
     if (row.classList.contains('typing') || row.classList.contains('err')) return;
+    if (row.classList.contains('me')) return;   // 주제 줄은 [주제]에 이미 있음
     const who = (row.querySelector('.mm-who') || {}).textContent || '';
     const bub = (row.querySelector('.mm-bubble') || {}).textContent || '';
     const text = bub.trim();
