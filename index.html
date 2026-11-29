@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FDF6E7">
+<title>🌿 숲속 AI 오피스 · 3단계 프로토타입</title>
+<style>
+/* ============================================================
+   숲속 AI 오피스 · 3단계 (배경 화면 + 캐릭터 대화창) 프로토타입
+   - 외부 CDN/폰트 없이 로컬 파일만으로 동작
+   - 데스크톱(1280×800) / 아이폰(390×844) 반응형
+   ============================================================ */
+:root{
+  --ink:#5B4A3E;
+  --ink-soft:#8C7969;
+  --ink-dim:#A9968A;
+  --cream:#FFF9EF;
+  --paper:#FFFDF8;
+  --line:rgba(120,95,70,.14);
+  --line-strong:rgba(120,95,70,.22);
+  --pink:#F2A9BB;
+  --yellow:#E9C866;
+  --blue:#8CBEE6;
+  --leaf:#7FA968;
+  --shadow-soft:0 10px 28px rgba(120,95,70,.14), 0 2px 6px rgba(120,95,70,.07);
+  --shadow-card:0 18px 46px rgba(104,82,60,.18), 0 3px 10px rgba(104,82,60,.08);
+  --r-lg:24px;
+  --r-md:18px;
+  --r-pill:999px;
+  --bar-h:66px;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color:var(--ink);
+  background:#EDF3E2;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  touch-action:manipulation;
+  letter-spacing:-.01em;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+img{display:block;-webkit-user-drag:none;user-select:none}
+
+/* ---------- 배경(월드 밖 여백용 흐린 숲) ---------- */
+.backdrop{
+  position:fixed;inset:0;
+  background:url("assets/bg-blur.jpg") center/cover no-repeat;
+  transform:scale(1.02);
+  opacity:.95;
+  z-index:0;
+}
+.backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(253,246,231,.28),rgba(233,243,224,.34))}
+
+/* ---------- 전체 레이아웃 ---------- */
+.app{
+  position:relative;z-index:1;
+  height:100vh;            /* 구형 사파리 폴백 */
+  height:100dvh;
+  display:grid;
+  grid-template-rows:auto 1fr;
+}
+
+/* ---------- 상단 툴바 ---------- */
+.bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 14px;
+  background:rgba(255,251,242,.74);
+  -webkit-backdrop-filter:blur(16px) saturate(1.1);
+  backdrop-filter:blur(16px) saturate(1.1);
+  border-bottom:1px solid rgba(255,255,255,.65);
+  box-shadow:0 6px 22px rgba(120,95,70,.10);
+  z-index:5;
+}
+.brand{display:flex;align-items:center;gap:9px;margin-right:4px}
+.brand-mark{
+  width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#E7F3DA,#D6EBC7);
+  box-shadow:inset 0 0 0 1px rgba(127,169,104,.28);font-size:18px;
+}
+.brand h1{margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em}
+.brand p{margin:1px 0 0;font-size:10.5px;color:var(--ink-dim);font-weight:600;letter-spacing:0}
+
+.tabs{display:flex;gap:3px;padding:3px;border-radius:var(--r-pill);background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--line)}
+.tabs button{
+  padding:7px 12px;border-radius:var(--r-pill);
+  font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  transition:background .2s,color .2s,box-shadow .2s,transform .15s;
+  white-space:nowrap;
+}
+.tabs button:hover{color:var(--ink);background:rgba(255,255,255,.7)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(120,95,70,.14)}
+.tabs button:active{transform:scale(.97)}
+
+.sims{display:flex;gap:6px;margin-left:auto}
+.sims button{
+  padding:8px 12px;border-radius:var(--r-pill);
+  background:rgba(255,255,255,.72);
+  box-shadow:inset 0 0 0 1px var(--line),0 2px 6px rgba(120,95,70,.06);
+  font-size:12px;font-weight:700;color:var(--ink-soft);
+  transition:transform .15s,background .2s,color .2s,box-shadow .2s;
+  white-space:nowrap;
+}
+.sims button:hover{background:#fff;color:var(--ink);transform:translateY(-1px);box-shadow:inset 0 0 0 1px var(--line-strong),0 6px 14px rgba(120,95,70,.12)}
+.sims button:active{transform:translateY(0) scale(.98)}
+
+/* ---------- 무대 ---------- */
+.stage{
+  position:relative;overflow:hidden;
+  isolation:isolate;
+  background:transparent;
+}
+.world{
+  position:absolute;left:0;top:0;
+  width:1672px;height:941px;
+  transform-origin:0 0;
+  will-change:transform;
+}
+.world .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+
+/* 흩날리는 잎사귀 */
+.leaf{position:absolute;width:13px;height:9px;border-radius:60% 10% 60% 10%;background:rgba(126,170,100,.45);opacity:0;pointer-events:none;animation:drift 17s linear infinite}
+.leaf:nth-child(2){width:10px;height:7px;background:rgba(240,198,120,.5);animation-duration:21s;animation-delay:-4s}
+.leaf:nth-child(3){width:16px;height:11px;background:rgba(150,196,120,.4);animation-duration:25s;animation-delay:-11s}
+.leaf:nth-child(4){width:9px;height:7px;background:rgba(244,170,190,.45);animation-duration:19s;animation-delay:-7s}
+.leaf:nth-child(5){width:12px;height:8px;background:rgba(126,170,100,.35);animation-duration:28s;animation-delay:-16s}
+@keyframes drift{
+  0%{transform:translate3d(0,-40px,0) rotate(0deg);opacity:0}
+  8%{opacity:.85}
+  50%{transform:translate3d(38px,380px,0) rotate(160deg)}
+  92%{opacity:.7}
+  100%{transform:translate3d(-16px,860px,0) rotate(320deg);opacity:0}
+}
+
+/* ---------- 캐릭터 ---------- */
+.char{
+  position:absolute;width:var(--w,200px);height:var(--h,200px);padding:0;border:0;background:none;
+  transform:translate(-50%,-100%);
+  transition:left 1.05s cubic-bezier(.45,.05,.25,1),top 1.05s cubic-bezier(.45,.05,.25,1);
+  z-index:3;
+}
+.char-inner{
+  position:absolute;inset:0;
+  transform:scale(var(--cs,1));
+  transform-origin:bottom center;
+  display:block;
+}
+.char-shadow{
+  position:absolute;left:50%;bottom:-3.5%;width:74%;height:9%;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,rgba(88,66,48,.34),rgba(88,66,48,.14) 55%,rgba(88,66,48,0) 72%);
+  filter:blur(2px);
+  border-radius:50%;
+  transition:opacity .3s;
+}
+.char-hop{position:absolute;inset:0;display:block}
+.char-breathe{
+  position:absolute;inset:0;display:block;transform-origin:bottom center;
+  animation:breathe 3.6s ease-in-out infinite;
+}
+.char-breathe img{width:100%;height:100%;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 6px 10px rgba(90,70,50,.16))}
+@keyframes breathe{
+  0%,100%{transform:translateY(0) scale(1,1)}
+  50%{transform:translateY(-1.2%) scale(1.012,.985)}
+}
+.char.moving .char-hop{animation:hop 1.05s cubic-bezier(.4,0,.5,1) both}
+@keyframes hop{
+  0%{transform:translateY(0)}
+  22%{transform:translateY(-7%)}
+  48%{transform:translateY(0)}
+  72%{transform:translateY(-3.5%)}
+  100%{transform:translateY(0)}
+}
+
+/* 이름표 (카메라 배율과 반대로 줄여 화면에서는 또렷하게) */
+.char-tag{
+  position:absolute;left:50%;bottom:calc(100% - 6%);
+  transform:translateX(-50%) scale(var(--ts,1));
+  transform-origin:bottom center;
+  display:flex;align-items:center;gap:4px;
+  padding:4px 9px 4px 10px;
+  background:rgba(255,253,247,.94);
+  border-radius:var(--r-pill);
+  box-shadow:0 4px 12px rgba(110,86,64,.18),inset 0 0 0 1px rgba(255,255,255,.9);
+  font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap;
+  letter-spacing:-.02em;
+  transition:opacity .25s,transform .25s;
+}
+.char-tag b{font-size:12px;font-weight:700;opacity:.92}
+.char-tag i{
+  width:6px;height:6px;border-radius:50%;background:var(--pink);
+  box-shadow:0 0 0 2px rgba(255,255,255,.75);
+}
+.char[data-char="lumi"] .char-tag i{background:var(--yellow)}
+.char[data-char="gem"] .char-tag i{background:var(--blue)}
+
+.char-hint{
+  position:absolute;left:50%;bottom:calc(100% - 6%);
+  transform:translateX(-50%) scale(var(--ts,1)) translateY(3px);
+  transform-origin:bottom center;
+  padding:5px 10px;border-radius:var(--r-pill);
+  background:rgba(90,74,62,.9);color:#FFF9EF;
+  font-size:11.5px;font-weight:700;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+}
+.char:hover .char-hint,.char:focus-visible .char-hint{opacity:1;transform:translateX(-50%) scale(var(--ts,1)) translateY(0)}
+.char:hover .char-tag,.char:focus-visible .char-tag{opacity:0}   /* 이름표 자리에 '말 걸기'가 대신 */
+.char:hover .char-breathe img{filter:drop-shadow(0 8px 16px rgba(90,70,50,.22)) brightness(1.02)}
+.char:focus{outline:none}
+.char:focus-visible .char-inner{outline:3px solid rgba(127,169,104,.75);outline-offset:10px;border-radius:40%}
+
+
+/* 전체 보기(아주 작게 보일 때) 이름표 숨김 */
+body.tiny .char-tag{opacity:0}
+body.tiny .char-hint{display:none}
+
+/* ---------- 무대 위 오버레이 ---------- */
+.stage-overlay{position:absolute;inset:0;pointer-events:none}
+.stage-overlay > *{pointer-events:auto}
+
+.focus-caption{
+  position:absolute;left:14px;top:14px;
+  display:flex;align-items:center;gap:8px;
+  padding:9px 14px;border-radius:var(--r-pill);
+  background:rgba(255,252,245,.82);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:var(--shadow-soft),inset 0 0 0 1px rgba(255,255,255,.8);
+  font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  transition:opacity .25s;
+}
+.focus-caption b{color:var(--ink);font-weight:800}
+.focus-caption span{font-size:11.5px;color:var(--ink-dim);font-weight:600}
+
+.legend{
+  position:absolute;left:14px;bottom:14px;
+  display:flex;gap:8px;flex-wrap:wrap;
+  font-size:11.5px;font-weight:700;color:var(--ink-soft);
+}
+.legend span{
+  padding:5px 10px;border-radius:var(--r-pill);
+  background:rgba(255,252,245,.86);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 2px 8px rgba(120,95,70,.12),inset 0 0 0 1px rgba(255,255,255,.8);
+}
+
+/* 모바일 전체보기용 구역 카드 */
+.zone-cards{display:none}
+.z-card{
+  display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:16px;flex:none;
+  background:rgba(255,252,245,.92);text-align:left;
+  box-shadow:0 8px 20px rgba(120,95,70,.14),inset 0 0 0 1px rgba(255,255,255,.85);
+  transition:transform .15s,box-shadow .2s;
+}
+.z-card:active{transform:scale(.985);box-shadow:0 4px 12px rgba(120,95,70,.14),inset 0 0 0 1px rgba(255,255,255,.85)}
+.z-emoji{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;font-size:18px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+.z-body{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.z-body b{font-size:13px;font-weight:800;letter-spacing:-.02em}
+.z-body span{font-size:10.5px;font-weight:700;color:var(--ink-dim)}
+.z-who{display:flex;gap:2px;flex:none}
+.z-who img{width:26px;height:26px;border-radius:50%;object-fit:contain;background:#FCE7EC;padding:2px;box-shadow:0 1px 4px rgba(120,95,70,.16)}
+.z-tip{
+  margin-top:2px;padding:11px 13px;border-radius:14px;
+  background:rgba(255,252,245,.5);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
+  font-size:10.5px;font-weight:700;line-height:1.45;color:var(--ink-soft);text-align:center;flex:none;
+}
+
+/* 팀원 독 */
+.dock{
+  position:absolute;left:50%;bottom:calc(16px + var(--safe-b));transform:translateX(-50%);
+  display:flex;gap:8px;padding:7px;
+  border-radius:var(--r-pill);
+  background:rgba(255,252,245,.78);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
+  box-shadow:var(--shadow-card),inset 0 0 0 1px rgba(255,255,255,.8);
+  z-index:4;
+}
+.dock-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 13px 5px 5px;border-radius:var(--r-pill);
+  transition:background .2s,transform .15s,box-shadow .2s;
+  white-space:nowrap;
+}
+.dock-btn:hover{background:rgba(255,255,255,.9);transform:translateY(-1px);box-shadow:0 6px 14px rgba(120,95,70,.12)}
+.dock-btn:active{transform:translateY(0) scale(.98)}
+.dock-btn.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--acc,rgba(120,95,70,.2)),0 4px 12px rgba(120,95,70,.12)}
+.dock-avatar{
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  background:var(--tint,#FCE7EC);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9);
+}
+.dock-avatar img{width:120%;height:120%;object-fit:contain;object-position:center bottom;transform:translateY(8%)}
+.dock-txt{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+.dock-name{font-size:12px;font-weight:800}
+.dock-zone{font-size:10px;font-weight:700;color:var(--ink-dim)}
+
+/* ---------- 대화 패널 ---------- */
+.panel{
+  position:fixed;z-index:20;
+  right:18px;top:calc(var(--bar-h) + 18px);bottom:18px;
+  width:min(394px,calc(100vw - 36px));
+  display:flex;flex-direction:column;
+  background:rgba(255,252,246,.94);
+  -webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow-card),inset 0 0 0 1px rgba(255,255,255,.85);
+  opacity:0;transform:translateX(16px) scale(.985);
+  pointer-events:none;
+  transition:opacity .28s ease,transform .32s cubic-bezier(.2,.7,.3,1);
+  overflow:hidden;
+}
+.panel.open{opacity:1;transform:none;pointer-events:auto}
+.panel::before{ /* 캐릭터 색 띠 */
+  content:"";position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(90deg,var(--acc,#F2A9BB),#FFF0CF 55%,var(--acc2,#B6D8F4));
+}
+.p-head{display:flex;align-items:center;gap:11px;padding:16px 16px 10px}
+.p-avatar{
+  width:48px;height:48px;border-radius:16px;overflow:hidden;flex:none;
+  background:var(--tint,#FCE7EC);display:grid;place-items:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 4px 10px rgba(120,95,70,.12);
+}
+.p-avatar img{width:100%;height:100%;object-fit:contain;transform:scale(1.72);transform-origin:50% 32%}
+.p-id{min-width:0;flex:1}
+.p-id h2{margin:0;font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
+.p-id p{margin:2px 0 0;font-size:11.5px;color:var(--ink-dim);font-weight:700}
+.role-badge{
+  font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;
+  background:var(--tint,#FCE7EC);color:var(--ink);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9);
+}
+.p-close{
+  width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;
+  color:var(--ink-soft);background:rgba(255,255,255,.7);
+  box-shadow:inset 0 0 0 1px var(--line);
+  transition:background .2s,color .2s,transform .15s;font-size:14px;
+}
+.p-close:hover{background:#fff;color:var(--ink);transform:rotate(90deg)}
+
+.p-status{
+  margin:0 16px 10px;padding:8px 12px;border-radius:14px;
+  display:flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,rgba(246,240,228,.7),rgba(240,246,232,.55));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);
+  font-size:11.5px;font-weight:700;color:var(--ink-soft);
+}
+.p-status .live{
+  width:7px;height:7px;border-radius:50%;background:#8FC272;flex:none;
+  box-shadow:0 0 0 3px rgba(143,194,114,.22);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.p-status b{color:var(--ink)}
+
+.p-log{
+  flex:1;overflow-y:auto;overscroll-behavior:contain;
+  padding:4px 16px 8px;display:flex;flex-direction:column;gap:10px;
+  scrollbar-width:thin;
+}
+.p-log::-webkit-scrollbar{width:6px}
+.p-log::-webkit-scrollbar-thumb{background:rgba(140,121,105,.28);border-radius:99px}
+.msg{max-width:86%;display:flex;flex-direction:column;gap:4px;animation:pop .3s cubic-bezier(.2,.8,.3,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg .bubble{
+  padding:10px 13px;border-radius:16px;font-size:12.8px;line-height:1.55;
+  white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+}
+.msg.them{align-self:flex-start}
+.msg.them .bubble{
+  background:var(--tint,#FCE7EC);color:var(--ink);
+  border-bottom-left-radius:6px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 2px 6px rgba(120,95,70,.06);
+}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.msg.me .bubble{
+  background:#7FA968;color:#fff;border-bottom-right-radius:6px;
+  box-shadow:0 3px 10px rgba(107,140,86,.24);
+}
+.msg .who{font-size:10px;font-weight:700;color:var(--ink-dim);padding:0 4px}
+.typing .bubble{display:flex;gap:4px;align-items:center;padding:13px}
+.typing i{width:6px;height:6px;border-radius:50%;background:rgba(120,95,70,.45);animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+.p-quick{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 8px;scrollbar-width:none}
+@media (min-width:761px){.p-quick{flex-wrap:wrap;overflow:visible;row-gap:6px}}
+.p-quick::-webkit-scrollbar{display:none}
+.q-chip{
+  flex:none;padding:7px 11px;border-radius:var(--r-pill);
+  font-size:11.5px;font-weight:700;color:var(--ink-soft);
+  background:rgba(255,255,255,.8);
+  box-shadow:inset 0 0 0 1px var(--line);
+  transition:background .2s,color .2s,transform .15s;
+}
+.q-chip:hover{background:#fff;color:var(--ink);transform:translateY(-1px)}
+.q-chip:active{transform:translateY(0) scale(.97)}
+
+.p-form{display:flex;gap:8px;align-items:center;padding:8px 16px 10px}
+.p-form input{
+  flex:1;min-width:0;height:44px;padding:0 16px;
+  font:inherit;font-size:13px;color:var(--ink);
+  background:#fff;border:0;border-radius:var(--r-pill);
+  box-shadow:inset 0 0 0 1.5px var(--line-strong);
+  transition:box-shadow .2s;
+  -webkit-appearance:none;
+}
+.p-form input::placeholder{color:var(--ink-dim);font-size:12.5px}
+.p-form input:focus{outline:none;box-shadow:inset 0 0 0 1.5px rgba(127,169,104,.65),0 0 0 4px rgba(127,169,104,.12)}
+.p-send{
+  width:44px;height:44px;border-radius:50%;flex:none;
+  display:grid;place-items:center;
+  background:linear-gradient(180deg,#93BB77,#7FA968);color:#fff;font-size:16px;
+  box-shadow:0 5px 14px rgba(107,140,86,.3),inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .15s,filter .2s;
+}
+.p-send:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.p-send:active{transform:translateY(0) scale(.96)}
+.p-note{
+  margin:0;padding:0 18px 12px;
+  font-size:10.5px;color:var(--ink-dim);font-weight:600;text-align:center;
+}
+.p-note b{color:var(--leaf);font-weight:800}
+
+.scrim{
+  position:fixed;inset:0;z-index:15;
+  background:rgba(72,60,48,.28);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+body.panel-open-mobile .scrim{opacity:1;pointer-events:auto}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,10px);
+  padding:10px 16px;border-radius:var(--r-pill);
+  background:rgba(90,74,62,.92);color:#FFF9EF;
+  font-size:12px;font-weight:700;white-space:nowrap;
+  box-shadow:0 10px 26px rgba(70,56,44,.28);
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  z-index:30;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.sheet-open{bottom:calc(min(76dvh,620px) + 14px)}
+
+/* ---------- 모바일 ---------- */
+@media (max-width:760px){
+  :root{--bar-h:104px}
+  .bar{padding:9px 11px;gap:8px;row-gap:7px}
+  .brand{width:100%;margin:0}
+  .brand h1{font-size:14px}
+  .brand p{font-size:10px}
+  .brand-mark{width:30px;height:30px;border-radius:11px;font-size:16px}
+  .tabs{flex:1;padding:2.5px}
+  .tabs button{padding:6px 8px;font-size:11.5px;flex:1;text-align:center}
+  .sims{margin-left:0;gap:5px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
+  .sims::-webkit-scrollbar{display:none}
+  .sims button{padding:7px 10px;font-size:11px}
+  .focus-caption{left:10px;top:10px;padding:7px 11px;font-size:11.5px}
+  .focus-caption span{display:none}
+  .legend{display:none}
+  .dock{bottom:calc(12px + var(--safe-b));gap:5px;padding:6px}
+  .dock-btn{padding:4px 10px 4px 4px;gap:6px}
+  .dock-avatar{width:26px;height:26px}
+  .dock-name{font-size:11px}
+  .dock-zone{font-size:9px}
+  .panel{
+    left:0;right:0;top:auto;bottom:0;width:100%;
+    height:min(76dvh,620px);
+    border-radius:26px 26px 0 0;
+    transform:translateY(102%);
+    padding-bottom:var(--safe-b);
+    box-shadow:0 -14px 44px rgba(104,82,60,.22),inset 0 0 0 1px rgba(255,255,255,.9);
+  }
+  .panel.open{transform:translateY(0)}
+  .panel::after{ /* 그랩 */
+    content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    width:38px;height:4px;border-radius:99px;background:rgba(120,95,70,.18);
+  }
+  .p-head{padding:20px 16px 8px}
+  .p-log{max-height:none}
+  .toast{bottom:calc(88px + var(--safe-b));font-size:11.5px;max-width:88vw;white-space:normal;text-align:center}
+  body.overview .zone-cards{
+    display:flex;flex-direction:column;justify-content:center;gap:9px;
+    position:absolute;left:12px;right:12px;
+    top:calc(var(--strip-bottom, 330px) + 16px);
+    bottom:calc(86px + var(--safe-b));
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:2px 2px 10px;
+  }
+  body.overview .legend{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🌿</span>
+      <div>
+        <h1>숲속 AI 오피스</h1>
+        <p>3단계 · 캐릭터를 눌러 말 걸기</p>
+      </div>
+    </div>
+
+    <nav class="tabs" id="zoneTabs" aria-label="구역 보기 전환">
+      <button data-focus="all" class="on" aria-pressed="true">전체</button>
+      <button data-focus="garden" aria-pressed="false">🪴 정원</button>
+      <button data-focus="forest" aria-pressed="false">🌿 숲</button>
+      <button data-focus="pond" aria-pressed="false">🪷 연못가</button>
+    </nav>
+
+    <div class="sims" aria-label="상태 시뮬레이션">
+      <button data-sim="start" title="타몽은 정원, 젬은 숲, 루미는 연못가로">☀️ 일 시작</button>
+      <button data-sim="routine" title="루틴 업무는 숲에서">🌿 루틴 모드</button>
+      <button data-sim="rest" title="셋 다 연못가에서 쉬기">🪷 모두 휴식</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="world" id="world">
+      <img class="bg" src="assets/bg.jpg" alt="파스텔 3구역 숲속 오피스 배경" id="bgImg" draggable="false">
+      <span class="leaf" style="left:14%;animation-delay:-2s" aria-hidden="true"></span>
+      <span class="leaf" style="left:37%;animation-delay:-9s" aria-hidden="true"></span>
+      <span class="leaf" style="left:58%;animation-delay:-5s" aria-hidden="true"></span>
+      <span class="leaf" style="left:74%;animation-delay:-13s" aria-hidden="true"></span>
+      <span class="leaf" style="left:88%;animation-delay:-1s" aria-hidden="true"></span>
+
+      <!-- 캐릭터 3종: 초기 배치 타몽=정원, 젬=숲, 루미=연못가 -->
+      <button class="char" data-char="tamong" data-zone="garden" data-name="타몽 팀장"
+              style="left:24%;top:68%;--depth:1;--h:200px;--w:211px" aria-label="타몽 팀장에게 말 걸기">
+        <span class="char-inner">
+          <span class="char-shadow" aria-hidden="true"></span>
+          <span class="char-tag">타몽 팀장 <b class="t-zone">🪴</b><i aria-hidden="true"></i></span>
+          <span class="char-hint">말 걸기 💬</span>
+          <span class="char-hop"><span class="char-breathe" style="animation-delay:-.4s">
+            <img src="assets/tamong.png" alt="연핑크 별 캐릭터 타몽" draggable="false">
+          </span></span>
+        </span>
+      </button>
+
+      <button class="char" data-char="gem" data-zone="forest" data-name="젬"
+              style="left:45%;top:40.5%;--depth:.88;--h:196px;--w:195px" aria-label="젬에게 말 걸기">
+        <span class="char-inner">
+          <span class="char-shadow" aria-hidden="true"></span>
+          <span class="char-tag">젬 <b class="t-zone">🌿</b><i aria-hidden="true"></i></span>
+          <span class="char-hint">말 걸기 💬</span>
+          <span class="char-hop"><span class="char-breathe" style="animation-delay:-1.7s">
+            <img src="assets/gem.png" alt="파스텔 하늘 슬라임 캐릭터 젬" draggable="false">
+          </span></span>
+        </span>
+      </button>
+
+      <button class="char" data-char="lumi" data-zone="pond" data-name="루미"
+              style="left:66%;top:80%;--depth:.97;--h:188px;--w:173px" aria-label="루미에게 말 걸기">
+        <span class="char-inner">
+          <span class="char-shadow" aria-hidden="true"></span>
+          <span class="char-tag">루미 <b class="t-zone">🪷</b><i aria-hidden="true"></i></span>
+          <span class="char-hint">말 걸기 💬</span>
+          <span class="char-hop"><span class="char-breathe" style="animation-delay:-2.6s">
+            <img src="assets/lumi.png" alt="파스텔 노랑 달 캐릭터 루미" draggable="false">
+          </span></span>
+        </span>
+      </button>
+    </div>
+
+    <div class="stage-overlay">
+      <div class="focus-caption" id="focusCaption">
+        <b>🌿 숲속 AI 오피스</b> <span>캐릭터를 눌러 지시해 보세요</span>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span>🪴 정원 · 단발성 업무</span>
+        <span>🌿 숲 · 루틴 업무</span>
+        <span>🪷 연못가 · 휴식</span>
+      </div>
+
+      <div class="zone-cards" id="zoneCards" aria-label="구역 바로가기">
+        <button class="z-card" data-zone="garden">
+          <span class="z-emoji" style="background:linear-gradient(160deg,#FDE7EC,#F6D6DE)">🪴</span>
+          <span class="z-body"><b>정원 · 단발성 업무</b><span>새로 시킨 일을 처리하는 곳</span></span>
+          <span class="z-who"></span>
+        </button>
+        <button class="z-card" data-zone="forest">
+          <span class="z-emoji" style="background:linear-gradient(160deg,#E7F3DA,#D6EBC7)">🌿</span>
+          <span class="z-body"><b>숲 · 루틴 업무</b><span>매일 돌아가는 루틴을 돌리는 곳</span></span>
+          <span class="z-who"></span>
+        </button>
+        <button class="z-card" data-zone="pond">
+          <span class="z-emoji" style="background:linear-gradient(160deg,#E3F0FB,#CFE8F7)">🪷</span>
+          <span class="z-body"><b>연못가 · 휴식·간식</b><span>간식 먹고 쉬면서 기다리는 곳</span></span>
+          <span class="z-who"></span>
+        </button>
+        <p class="z-tip">카드를 누르면 그 구역으로 확대돼요 · 캐릭터를 누르면 대화창이 열려요</p>
+      </div>
+      <div class="dock" id="dock" role="group" aria-label="팀원에게 말 걸기">
+        <button class="dock-btn" data-char="tamong" style="--tint:#FCE7EC;--acc:#E58FA1">
+          <span class="dock-avatar"><img src="assets/tamong.png" alt=""></span>
+          <span class="dock-txt"><span class="dock-name">타몽</span><span class="dock-zone">🪴 정원</span></span>
+        </button>
+        <button class="dock-btn" data-char="lumi" style="--tint:#FCF4DC;--acc:#DFC162">
+          <span class="dock-avatar"><img src="assets/lumi.png" alt=""></span>
+          <span class="dock-txt"><span class="dock-name">루미</span><span class="dock-zone">🪷 연못가</span></span>
+        </button>
+        <button class="dock-btn" data-char="gem" style="--tint:#E3F0FB;--acc:#7FB4DE">
+          <span class="dock-avatar"><img src="assets/gem.png" alt=""></span>
+          <span class="dock-txt"><span class="dock-name">젬</span><span class="dock-zone">🌿 숲</span></span>
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="panelName">
+  <div class="p-head">
+    <div class="p-avatar" id="pAvatar"><img src="assets/tamong.png" alt=""></div>
+    <div class="p-id">
+      <h2 id="panelName">타몽 <span class="role-badge" id="pRoleBadge">팀장</span></h2>
+      <p id="pRole">총괄 · 검수</p>
+    </div>
+    <button class="p-close" id="pClose" aria-label="대화창 닫기">✕</button>
+  </div>
+  <div class="p-status">
+    <span class="live" aria-hidden="true"></span>
+    <span id="pStatus">🪴 정원에서 새 업무 처리 중</span>
+  </div>
+  <div class="p-log" id="pLog" aria-live="polite" aria-relevant="additions"></div>
+  <div class="p-quick" id="pQuick"></div>
+  <form class="p-form" id="pForm">
+    <input id="pInput" type="text" placeholder="타몽에게 지시하기…" autocomplete="off"
+           enterkeyhint="send" aria-label="지시 입력">
+    <button class="p-send" type="submit" aria-label="보내기">↑</button>
+  </form>
+  <p class="p-note">3단계 데모 응답 · <b>4단계에서 실제 AI·로컬 서버와 연결</b>돼요</p>
+</aside>
+
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:20px">이 프로토타입은 자바스크립트가 필요해요.</noscript>
+<noscript></p></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   0. 기본 데이터
+   ============================================================ */
+const WORLD = { w: 1672, h: 941 };          // 배경 원본 좌표계
+
+const ZONES = {
+  garden: { key:'garden', name:'정원', emoji:'🪴', sub:'단발성 업무', depth:1.00, x:24,   y:68,   status:'새 업무 처리 중', caption:'새로 시킨 일을 처리하는 곳' },
+  forest: { key:'forest', name:'숲',   emoji:'🌿', sub:'루틴 업무',   depth:0.88, x:45,   y:40.5, status:'루틴 업무 중',    caption:'매일 돌아가는 루틴을 돌리는 곳' },
+  pond:   { key:'pond',   name:'연못가', emoji:'🪷', sub:'휴식·간식',   depth:0.97, x:66,   y:80,   status:'휴식 중',        caption:'간식 먹고 쉬면서 기다리는 곳' }
+};
+
+const CHARS = {
+  tamong: {
+    key:'tamong', name:'타몽', tag:'타몽 팀장', badge:'팀장', role:'총괄 · 검수',
+    img:'assets/tamong.png', h:200, tint:'#FCE7EC', acc:'#E58FA1', acc2:'#F8D9B8',
+    zone:'garden', msgs:[],
+    status:{ garden:'새 업무 배정·정리 중', forest:'루틴 점검 중', pond:'잠깐 쉬는 중' },
+    quick:['오늘 체험단 결과 확인해줘','블로그 글 초안 검수 부탁해','매일 아침 루틴 정리해줘','잠깐 쉬어도 돼'],
+    greet:'안녕하세요, 팀장 타몽이에요 🩷 새로 시킨 일은 정원에서, 매일 돌아가는 루틴은 숲에서 챙기고 있어요.\n지금은 3단계 데모라 제 대답은 미리 써 둔 예시예요. 4단계에서 진짜로 일할 수 있어요!',
+    reply:{
+      task:[
+        '네, 받았어요! ‘{q}’ — 정원 테이블로 가서 순서부터 정리할게요.\n① 범위 확인 ② 초안 만들기 ③ 검수까지 제가 챙길게요 ✅',
+        '‘{q}’ 접수했어요. 단발성 업무라 정원에서 처리할게요. 결과물 나오면 요약해서 보고드릴게요 🪴'
+      ],
+      routine:[
+        '‘{q}’ — 이건 매일 도는 일이니까 루틴으로 잡을게요. 숲 방석에서 조용히 돌아가도록 시간대만 정해 주세요 🌿',
+        '루틴으로 등록해 둘게요! 숲에서 매일 같은 시간에 자동으로 돌아가고, 저는 결과만 검수할게요 ✅'
+      ],
+      rest:[
+        '그럼 저도 연못가에서 잠깐 쉬면서 대기할게요. 급한 일 생기면 바로 부를게요 🪷',
+        '좋아요, 모두 잠깐 충전 시간! 연못가 돗자리로 갈게요. 간식은 나눠 먹어요 🍡'
+      ]
+    }
+  },
+  lumi: {
+    key:'lumi', name:'루미', tag:'루미', badge:'글·기획', role:'무료 한도 소진 · 연못가에서 휴식 중',
+    img:'assets/lumi.png', h:188, tint:'#FCF4DC', acc:'#DFC162', acc2:'#F6CFCF',
+    zone:'pond', msgs:[],
+    status:{ garden:'글감만 살짝 보는 중', forest:'문장 결 보는 중', pond:'무료 한도 소진 · 간식 타임' },
+    quick:['블로그 제목 5개만 뽑아줘','이번 주 스레드 글감 정리해줘','매일 저녁 글 루틴 등록해줘','같이 연못가에서 쉬자'],
+    greet:'안녕… 루미예요 🌙\n무료 한도가 다 차서 지금은 연못가에서 간식 먹으며 쉬는 중이에요. 그래도 가벼운 아이디어는 같이 굴려 볼 수 있어요!',
+    reply:{
+      task:[
+        '앗, ‘{q}’… 지금 무료 한도가 다 차서 제가 길게 쓰긴 어려워요 🥹\n제목이나 방향만 짧게 던져 드릴게요. 본문은 타몽 팀장한테 넘겨도 좋아요!',
+        '좋은 주제예요! 다만 지금은 한도가 비어서, 정원 테이블에 앉아 메모만 남겨 둘게요. 초안은 다음 충전 때 바로 쓸게요 🌙'
+      ],
+      routine:[
+        '글 루틴은 숲에서 돌려 둘게요. 매일 같은 시간에 글감·제목 후보만 쌓아 두고, 마음에 드는 것만 골라 쓰면 돼요 🌿',
+        '‘{q}’ 루틴으로 잡았어요. 숲 방석 자리에서 조용히 돌아가요. 저는 문장 결만 살짝 봐 드릴게요 ✨'
+      ],
+      rest:[
+        '네, 저는 연못가 돗자리에서 쉴게요 🪷 한도가 차면 이렇게 쉬는 게 제 일이에요 ㅎㅎ',
+        '같이 쉬어요~ 물소리 들으면서 간식 먹으면 최고예요. 급한 글은 충전되고 나서요! 💛'
+      ]
+    }
+  },
+  gem: {
+    key:'gem', name:'젬', tag:'젬', badge:'리서치·시각화', role:'리서치 · 시각화',
+    img:'assets/gem.png', h:196, tint:'#E3F0FB', acc:'#7FB4DE', acc2:'#CFE8F7',
+    zone:'forest', msgs:[],
+    status:{ garden:'자료 모으는 중', forest:'루틴 조사 중', pond:'데이터 정리하며 쉬는 중' },
+    quick:['미리캔버스 인기 아이템 조사해줘','경쟁 블로그 3곳 비교표로 정리해줘','매일 오전 검색 노출 확인해줘','잠깐 쉬어도 돼'],
+    greet:'젬입니다 🔎 리서치·시각화 담당이에요.\n지금은 숲에서 루틴 자료를 정리하고 있었어요. 조사할 주제나 비교해 볼 대상을 주세요.',
+    reply:{
+      task:[
+        '‘{q}’ — 조사 시작합니다. 정원 테이블에서 ① 시장·경쟁 ② 키워드 ③ 참고 이미지 세 축으로 정리해 표로 드릴게요 🔎',
+        '접수했습니다. 단발성 리서치라 정원에서 진행할게요. 원하시면 3곳 비교표로 먼저 뽑아 드릴게요 📊'
+      ],
+      routine:[
+        '루틴 리서치는 숲에서 돌리겠습니다. 매일 같은 시간에 같은 형식으로 요약 표만 쌓아 둘게요 🌿',
+        '‘{q}’ — 정기 항목으로 등록했습니다. 숲 방석에서 조용히 돌아가고, 변화가 있으면 그 부분만 보고드릴게요 ✅'
+      ],
+      rest:[
+        '잠깐 연못가에서 데이터 정리하고 쉬겠습니다. 급한 리서치가 생기면 불러 주세요 🪷',
+        '좋습니다. 연못가에서 머리 식히고 올게요. 돌아오면 요약 표 이어서 만들겠습니다 🌿'
+      ]
+    }
+  }
+};
+
+/* ============================================================
+   1. DOM & 상태
+   ============================================================ */
+const stageEl   = document.getElementById('stage');
+const worldEl   = document.getElementById('world');
+const tabsEl    = document.getElementById('zoneTabs');
+const captionEl = document.getElementById('focusCaption');
+const dockEl    = document.getElementById('dock');
+const panelEl   = document.getElementById('panel');
+const logEl     = document.getElementById('pLog');
+const quickEl   = document.getElementById('pQuick');
+const inputEl   = document.getElementById('pInput');
+const formEl    = document.getElementById('pForm');
+const scrimEl   = document.getElementById('scrim');
+const toastEl   = document.getElementById('toast');
+const pStatus   = document.getElementById('pStatus');
+const pAvatar   = document.getElementById('pAvatar');
+const pName     = document.getElementById('panelName');
+const pRoleBadge= document.getElementById('pRoleBadge');
+const pRole     = document.getElementById('pRole');
+
+let focus = 'all';
+let cam = { k: 1, tx: 0, ty: 0 };
+let camRaf = 0;
+let panelChar = null;
+let toastTimer = 0;
+const isMobile = () => window.matchMedia('(max-width:760px)').matches;
+
+const charEls = {};
+document.querySelectorAll('.char').forEach(el => { charEls[el.dataset.char] = el; });
+
+/* ============================================================
+   2. 카메라 (구역 포커스 / 전체 보기)
+   ============================================================ */
+function targetCam(mode){
+  const pw = stageEl.clientWidth;
+  const ph = stageEl.clientHeight;
+  const cover   = Math.max(pw / WORLD.w, ph / WORLD.h);
+  const mobile  = pw < 760;
+  // 대화창이 열려 있으면(데스크톱) 가려지지 않는 영역을 기준으로 구도를 잡는다
+  const pOpen = !mobile && panelEl.classList.contains('open');
+  const effW = pOpen ? Math.max(340, pw - (panelEl.offsetWidth + 40)) : pw;
+  const cx = effW / 2;
+
+  if (mode === 'all'){
+    if (mobile){
+      // 세 구역이 모두 담기는 만큼만 보여 주고(좌우 장식 여백은 살짝 잘라냄),
+      // 화면이 짧으면(작은 폰) 높이에 맞춰 다시 줄인다
+      let k = pw / (WORLD.w * 0.66);
+      k = Math.min(k, ph * 0.45 / WORLD.h);
+      const ccx = 0.455 * WORLD.w;
+      let tx = pw / 2 - ccx * k;
+      tx = Math.min(0, Math.max(pw - WORLD.w * k, tx));
+      const ty = Math.max(12, (ph - WORLD.h * k) * 0.12);
+      return { k, tx, ty };
+    }
+    let tx = cx - WORLD.w * cover / 2;
+    tx = Math.min(0, Math.max(pw - WORLD.w * cover, tx));
+    return { k: cover, tx, ty: (ph - WORLD.h * cover) / 2 };
+  }
+
+  const z  = ZONES[mode];
+  const ax = z.x / 100 * WORLD.w;
+  const ay = z.y / 100 * WORLD.h;
+  let k = mobile ? Math.max(cover, pw / (WORLD.w * 0.42)) : cover * (pOpen ? 1.05 : 1.12);
+  k = Math.min(k, 1.55);
+
+  let tx = cx - ax * k;
+  let ty = ph * 0.50 - ay * k;
+  tx = Math.min(0, Math.max(pw - WORLD.w * k, tx));
+  ty = Math.min(0, Math.max(ph - WORLD.h * k, ty));
+  return { k, tx, ty };
+}
+
+function paintCam(){
+  worldEl.style.transform = `translate3d(${cam.tx}px,${cam.ty}px,0) scale(${cam.k})`;
+  document.body.classList.toggle('tiny', cam.k < 0.40);
+  const mobile = stageEl.clientWidth < 760;
+  document.body.classList.toggle('overview', mobile && focus === 'all');
+  document.documentElement.style.setProperty('--strip-bottom', (cam.ty + WORLD.h * cam.k) + 'px');
+  for (const key in CHARS){
+    const el = charEls[key];
+    if (!el) continue;
+    const depth = parseFloat(el.style.getPropertyValue('--depth')) || 1;
+    const cs = cam.k * depth;
+    el.style.setProperty('--cs', cs.toFixed(4));
+    el.style.setProperty('--ts', Math.max(0.85, Math.min(2.1, 1 / cs)).toFixed(3));
+  }
+}
+
+const easeInOut = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+function animateCam(mode, dur = 620){
+  const to = targetCam(mode);
+  const from = { ...cam };
+  if (camRaf) cancelAnimationFrame(camRaf);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    cam = { ...to }; paintCam(); return;
+  }
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    const e = easeInOut(p);
+    cam = {
+      k:  from.k  + (to.k  - from.k)  * e,
+      tx: from.tx + (to.tx - from.tx) * e,
+      ty: from.ty + (to.ty - from.ty) * e
+    };
+    paintCam();
+    if (p < 1) camRaf = requestAnimationFrame(step);
+    else { cam = { ...to }; paintCam(); camRaf = 0; }
+  };
+  camRaf = requestAnimationFrame(step);
+}
+
+function setFocus(mode, { animate = true } = {}){
+  focus = mode;
+  [...tabsEl.children].forEach(b => {
+    const on = b.dataset.focus === mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  if (mode === 'all'){
+    captionEl.innerHTML = '<b>🌿 숲속 AI 오피스</b> <span>캐릭터를 눌러 지시해 보세요</span>';
+  } else {
+    const z = ZONES[mode];
+    captionEl.innerHTML = `<b>${z.emoji} ${z.name}</b> <span>${z.sub} · ${z.caption}</span>`;
+  }
+  if (animate) animateCam(mode); else { cam = targetCam(mode); paintCam(); }
+}
+
+/* ============================================================
+   3. 캐릭터 이동 / 상태
+   ============================================================ */
+function updateTagZone(key){
+  const el = charEls[key];
+  const z = ZONES[CHARS[key].zone];
+  const b = el.querySelector('.t-zone');
+  if (b) b.textContent = z.emoji;
+  el.dataset.zone = CHARS[key].zone;
+  el.setAttribute('aria-label', `${CHARS[key].tag} · ${z.emoji} ${z.name} — 말 걸기`);
+  const dockBtn = dockEl.querySelector(`[data-char="${key}"]`);
+  if (dockBtn){
+    const dz = dockBtn.querySelector('.dock-zone');
+    if (dz) dz.textContent = `${z.emoji} ${z.name}`;
+  }
+  updateZoneCards();
+}
+
+function updateZoneCards(){
+  document.querySelectorAll('.z-card').forEach(card => {
+    const who = card.querySelector('.z-who');
+    if (!who) return;
+    who.innerHTML = '';
+    Object.entries(CHARS).forEach(([k, c]) => {
+      if (c.zone !== card.dataset.zone) return;
+      const img = document.createElement('img');
+      img.src = c.img; img.alt = c.name; img.title = c.name;
+      who.appendChild(img);
+    });
+  });
+}
+
+/* 같은 구역에 여러 명이 있을 때 나란히 서도록 슬롯 배치 */
+const ZONE_MEMBERS = { garden: [], forest: [], pond: [] };
+Object.keys(CHARS).forEach(k => ZONE_MEMBERS[CHARS[k].zone].push(k));
+
+function slotsFor(n){
+  if (n <= 1) return [{ dx: 0, dy: 0 }];
+  if (n === 2) return [{ dx: -6.5, dy: 0.6 }, { dx: 6.5, dy: 0.6 }];
+  return [{ dx: -9.5, dy: 1.2 }, { dx: 0, dy: 0 }, { dx: 9.5, dy: 1.2 }];
+}
+
+function layoutZone(zoneKey){
+  const z = ZONES[zoneKey];
+  const members = ZONE_MEMBERS[zoneKey];
+  const slots = slotsFor(members.length);
+  members.forEach((key, i) => {
+    const s = slots[i] || slots[slots.length - 1];
+    const el = charEls[key];
+    el.style.left = (z.x + s.dx) + '%';
+    el.style.top  = (z.y + s.dy) + '%';
+    el.style.zIndex = String(3 + (i === 0 ? 1 : 0));
+  });
+}
+
+function moveTo(key, zoneKey, { silent = false } = {}){
+  const c = CHARS[key];
+  const el = charEls[key];
+  const from = c.zone;
+  if (from === zoneKey){
+    if (!silent) showToast(`${c.name}은(는) 이미 ${ZONES[zoneKey].name}에 있어요`);
+    return false;
+  }
+  c.zone = zoneKey;
+  el.style.setProperty('--depth', ZONES[zoneKey].depth);
+  el.classList.add('moving');
+  clearTimeout(el._hopT);
+  el._hopT = setTimeout(() => el.classList.remove('moving'), 1080);
+
+  // 구역 멤버 갱신 → 두 구역 모두 다시 배치
+  ZONE_MEMBERS[from] = ZONE_MEMBERS[from].filter(k => k !== key);
+  ZONE_MEMBERS[zoneKey].push(key);
+  layoutZone(from);
+  layoutZone(zoneKey);
+
+  updateTagZone(key);
+  if (panelChar === key) updatePanelStatus();
+  if (!silent && !isMobile()) showToast(`${ZONES[zoneKey].emoji} ${c.name} → ${ZONES[zoneKey].name} · ${c.status[zoneKey]}`);
+  return true;
+}
+
+function showToast(text, ms = 2600){
+  toastEl.textContent = text;
+  toastEl.classList.toggle('sheet-open', panelEl.classList.contains('open') && isMobile());
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+
+/* ============================================================
+   4. 대화 패널
+   ============================================================ */
+function updatePanelStatus(){
+  const c = CHARS[panelChar];
+  const z = ZONES[c.zone];
+  pStatus.innerHTML = `${z.emoji} <b>${z.name}</b>에서 ${c.status[c.zone]}`;
+}
+
+function renderMessages(){
+  const c = CHARS[panelChar];
+  logEl.innerHTML = '';
+  c.msgs.forEach(m => appendBubble(m.who, m.text, false));
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function appendBubble(who, text, scroll = true){
+  const c = CHARS[panelChar];
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + (who === 'me' ? 'me' : 'them');
+  if (who === 'them'){
+    const who1 = document.createElement('span');
+    who1.className = 'who';
+    who1.textContent = c.tag;
+    wrap.appendChild(who1);
+  }
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.textContent = text;
+  wrap.appendChild(b);
+  logEl.appendChild(wrap);
+  if (scroll) logEl.scrollTo({ top: logEl.scrollHeight, behavior: 'smooth' });
+  return wrap;
+}
+
+function showTyping(){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg them typing';
+  wrap.id = 'typing';
+  wrap.innerHTML = '<span class="who"></span><div class="bubble"><i></i><i></i><i></i></div>';
+  wrap.querySelector('.who').textContent = CHARS[panelChar].tag;
+  logEl.appendChild(wrap);
+  logEl.scrollTo({ top: logEl.scrollHeight, behavior: 'smooth' });
+}
+function hideTyping(){
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function renderQuick(){
+  const c = CHARS[panelChar];
+  quickEl.innerHTML = '';
+  c.quick.forEach(q => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'q-chip';
+    b.textContent = q;
+    b.addEventListener('click', () => sendMessage(q));
+    quickEl.appendChild(b);
+  });
+}
+
+function openChar(key){
+  const c = CHARS[key];
+  panelChar = key;
+  panelEl.dataset.char = key;
+  panelEl.style.setProperty('--acc', c.acc);
+  panelEl.style.setProperty('--acc2', c.acc2);
+  panelEl.style.setProperty('--tint', c.tint);
+
+  pAvatar.innerHTML = `<img src="${c.img}" alt="${c.name}">`;
+  pName.innerHTML = `${c.name} <span class="role-badge" id="pRoleBadge">${c.badge}</span>`;
+  pRole.textContent = c.role;
+  inputEl.placeholder = `${c.name}에게 지시하기…`;
+  updatePanelStatus();
+
+  if (!c.msgs.length) c.msgs.push({ who:'them', text:c.greet });
+  renderMessages();
+  renderQuick();
+
+  panelEl.classList.add('open');
+  if (isMobile()) document.body.classList.add('panel-open-mobile');
+  document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('on', b.dataset.char === key));
+
+  // 그 캐릭터가 있는 구역으로 살짝 다가가기
+  if (focus === 'all' || focus !== c.zone) setFocus(c.zone);
+  else if (!isMobile()) animateCam(focus);   // 대화창이 가리는 만큼 구도 다시 잡기
+}
+
+function closePanel(){
+  panelEl.classList.remove('open');
+  document.body.classList.remove('panel-open-mobile');
+  panelChar = null;
+  document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('on'));
+  if (!isMobile()) animateCam(focus);
+}
+
+/* ============================================================
+   5. 데모 응답 엔진 (4단계에서 실제 API로 교체할 자리)
+   ============================================================ */
+function detectIntent(text){
+  const s = text.replace(/\s+/g, '');
+  if (/(쉬어|쉬자|쉴래|쉬는|휴식|간식|놀|힘들|잠깐|충전|대기|한도)/.test(s)) return 'rest';
+  if (/(매일|루틴|정기|매주|아침|새벽|오전|오후|저녁|주기|자동|예약|스케줄|반복|계속)/.test(s)) return 'routine';
+  return 'task';
+}
+const INTENT_ZONE = { task:'garden', routine:'forest', rest:'pond' };
+
+function demoReply(key, intent, text){
+  const pool = CHARS[key].reply[intent];
+  const tpl = pool[Math.floor(Math.random() * pool.length)];
+  const q = text.length > 26 ? text.slice(0, 26) + '…' : text;
+  return tpl.replace('{q}', q);
+}
+
+let sending = false;
+function sendMessage(raw){
+  if (!panelChar || sending) return;
+  const text = (raw !== undefined ? raw : inputEl.value).trim();
+  if (!text) return;
+  const key = panelChar;
+  const c = CHARS[key];
+
+  c.msgs.push({ who:'me', text });
+  appendBubble('me', text);
+  inputEl.value = '';
+  sending = true;
+  if (isMobile()) inputEl.blur();
+
+  showTyping();
+  const intent = detectIntent(text);
+  const delay = 620 + Math.random() * 380;
+
+  setTimeout(() => {
+    hideTyping();
+    if (panelChar !== key){ sending = false; return; }   // 그 사이 창을 닫았다면
+    const reply = demoReply(key, intent, text);
+    c.msgs.push({ who:'them', text: reply });
+    appendBubble('them', reply);
+    sending = false;
+
+    const zoneKey = INTENT_ZONE[intent];
+    const moved = moveTo(key, zoneKey, { silent:true });
+    if (moved){
+      const z = ZONES[zoneKey];
+      showToast(isMobile() ? `${z.emoji} ${c.name} → ${z.name}` : `${z.emoji} ${c.name} → ${z.name} · ${c.status[zoneKey]}`, 3000);
+      if (isMobile()) setFocus(zoneKey);   // 모바일은 이동한 곳을 비춰 주기
+    }
+  }, delay);
+}
+
+/* ============================================================
+   6. 이벤트 연결
+   ============================================================ */
+tabsEl.addEventListener('click', e => {
+  const b = e.target.closest('button[data-focus]');
+  if (b) setFocus(b.dataset.focus);
+});
+
+document.querySelector('.sims').addEventListener('click', e => {
+  const b = e.target.closest('button[data-sim]');
+  if (!b) return;
+  const sim = b.dataset.sim;
+  if (panelEl.classList.contains('open')) closePanel();   // 장면 전체를 보는 동작이라 대화창은 닫는다
+  if (sim === 'start'){
+    moveTo('tamong', 'garden');
+    moveTo('gem', 'forest');
+    moveTo('lumi', 'pond');
+    showToast('☀️ 일 시작! 타몽은 정원, 젬은 숲, 루미는 연못가에서 대기해요', 3200);
+  } else if (sim === 'routine'){
+    moveTo('tamong', 'forest');
+    moveTo('gem', 'forest');
+    moveTo('lumi', 'pond');
+    showToast('🌿 루틴 모드 — 루틴 업무는 숲에서, 루미는 한도 소진으로 연못가에 있어요', 3400);
+  } else if (sim === 'rest'){
+    moveTo('tamong', 'pond');
+    moveTo('gem', 'pond');
+    moveTo('lumi', 'pond');
+    showToast('🪷 모두 연못가에서 간식 타임! 잠깐 쉬는 중이에요', 3200);
+  }
+  if (focus !== 'all') setFocus('all');
+  else animateCam('all');
+});
+
+document.querySelectorAll('.char').forEach(el => {
+  el.addEventListener('click', e => { e.stopPropagation(); openChar(el.dataset.char); });
+});
+
+dockEl.addEventListener('click', e => {
+  const b = e.target.closest('.dock-btn');
+  if (b) openChar(b.dataset.char);
+});
+
+document.getElementById('zoneCards').addEventListener('click', e => {
+  const b = e.target.closest('.z-card');
+  if (b) setFocus(b.dataset.zone);
+});
+
+document.getElementById('pClose').addEventListener('click', closePanel);
+scrimEl.addEventListener('click', closePanel);
+panelEl.addEventListener('click', e => e.stopPropagation());
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && panelEl.classList.contains('open')) closePanel();
+});
+
+formEl.addEventListener('submit', e => { e.preventDefault(); sendMessage(); });
+
+// 무대 빈 곳을 누르면 대화창 닫기 (데스크톱)
+stageEl.addEventListener('click', e => {
+  if (e.target.closest('.char') || e.target.closest('.dock') || e.target.closest('.focus-caption') || e.target.closest('.zone-cards')) return;
+  if (panelEl.classList.contains('open')) closePanel();
+});
+
+// 창 크기 변경
+let rzT = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(rzT);
+  rzT = setTimeout(() => {
+    cam = targetCam(focus); paintCam();
+  }, 120);
+});
+window.addEventListener('orientationchange', () => setTimeout(() => { cam = targetCam(focus); paintCam(); }, 220));
+
+/* ============================================================
+   7. 시작
+   ============================================================ */
+Object.keys(CHARS).forEach(updateTagZone);
+cam = targetCam('all');
+paintCam();
+
+// 이미지가 늦게 로드돼도 레이아웃이 흔들리지 않게
+const bgImg = document.getElementById('bgImg');
+if (bgImg && !bgImg.complete){
+  bgImg.addEventListener('load', () => { cam = targetCam(focus); paintCam(); }, { once:true });
+}
+
+// 테스트/디버그용 (읽기 전용)
+window.OFFICE = {
+  get state(){ return { focus, cam:{...cam}, chars: Object.fromEntries(Object.entries(CHARS).map(([k,v]) => [k, { zone:v.zone, msgs:v.msgs.length }])) }; },
+  openChar, closePanel, setFocus, sendMessage, moveTo
+};
+})();
+</script>
+</body>
+</html>
