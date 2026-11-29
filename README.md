@@ -33,7 +33,9 @@ app/
 screens/                검증 스크린샷 (live_v3_mobile.jpg, live_v3_api_settings.jpg …)
 scripts/
   extract_assets.py     컨셉시트 → 투명 PNG 추출 (rembg + 색 분리)
-  test_live_v3.py       4단계 검증 — 로컬/실URL, Gemini·OpenAI 모킹 E2E
+  test_live_v3.py       4단계 검증 — 로컬/실URL, Gemini·OpenAI 모킹 E2E (모바일·데스크톱)
+  test_webkit_v3.py     4단계 WebKit(아이폰 사파리 엔진) 확인
+  smoke_v3.py           로컬 스모크(콘솔 오류·배지·설정 패널)
   test_live_v2.py       3단계 검증 (회귀 참고)
   test_e2e.py           로컬 서버 + Chromium/WebKit E2E
 ```
