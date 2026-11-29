@@ -3,34 +3,34 @@
 배경을 화면으로 쓰고, 캐릭터를 누르면 대화창이 열리는 인터랙티브 웹 프로토타입입니다.
 외부 CDN·외부 폰트 없이 **로컬 파일만으로** 동작합니다.
 
+## 🌐 바로 열기
+
+- https://leelunari.github.io/fo-tool-8q2wm4/
+- 아이폰 사파리에서 위 주소를 열면 바로 실행됩니다.
+
 ## 실행 방법
 
 ```bash
-cd app
+# 저장소를 받아서 열 때
 python3 -m http.server 8000
 # PC:      http://localhost:8000/index.html
-# 아이폰:  http://<PC의 같은 와이파이 IP>:8000/index.html   (예: 192.168.0.12:8000)
 ```
 
 > `index.html`을 그냥 더블클릭해도 동작합니다(외부 요청이 없어서 file:// 에서도 11개 이미지 모두 정상 로드, 검증 완료).
-> 아이폰에서 보려면 PC에서 서버를 켜고 같은 와이파이로 접속하거나, 이 폴더를 그대로 올려서 열면 됩니다.
 
 ## 구성
 
 ```
-app/
-  index.html            화면 전체 (HTML + CSS + JS 한 파일)
-  assets/
-    bg.jpg              배경 (1672×941, 352KB)
-    bg-blur.jpg         모바일 여백용 초소형 블러 배경 (120px)
-    tamong.png          타몽 (연핑크 별, 592×560, 투명)
-    lumi.png            루미 (파스텔 노랑 달, 515×560, 투명)
-    gem.png             젬 (파스텔 하늘 슬라임, 556×560, 투명)
-screens/                검증 스크린샷
-scripts/
-  extract_assets.py     컨셉시트 → 투명 PNG 추출 (rembg + 색 분리)
-  test_e2e.py           로컬 서버 + Chromium/WebKit E2E 테스트
+index.html            화면 전체 (HTML + CSS + JS 한 파일)
+assets/
+  bg.jpg              배경 (1672×941, 352KB)
+  bg-blur.jpg         모바일 여백용 초소형 블러 배경 (120px)
+  tamong.png          타몽 (연핑크 별, 592×560, 투명)
+  lumi.png            루미 (파스텔 노랑 달, 515×560, 투명)
+  gem.png             젬 (파스텔 하늘 슬라임, 556×560, 투명)
 ```
+
+> 제작용 컨셉시트·검증 스크린샷·생성/E2E 스크립트는 이 저장소에 올리지 않았습니다. 여기에는 실행에 필요한 파일만 있습니다.
 
 ## 3구역
 
