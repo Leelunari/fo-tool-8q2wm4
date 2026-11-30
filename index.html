@@ -484,9 +484,10 @@ body.tiny .char-hint{display:none}
 }
 .msg .who{font-size:10px;font-weight:700;color:var(--ink-dim);padding:0 4px}
 .typing .bubble{display:flex;gap:4px;align-items:center;padding:13px}
-.typing i{width:6px;height:6px;border-radius:50%;background:rgba(120,95,70,.45);animation:blink 1.1s infinite}
-.typing i:nth-child(2){animation-delay:.18s}
-.typing i:nth-child(3){animation-delay:.36s}
+/* 말풍선 바로 아래 점(<i>)에만 적용 — .mm-who i 같은 역할 글자에는 닿지 않게 자식 선택자로 좁힌다 */
+.typing .bubble>i,.typing .mm-bubble>i{width:6px;height:6px;border-radius:50%;background:rgba(120,95,70,.45);animation:blink 1.1s infinite}
+.typing .bubble>i:nth-child(2),.typing .mm-bubble>i:nth-child(2){animation-delay:.18s}
+.typing .bubble>i:nth-child(3),.typing .mm-bubble>i:nth-child(3){animation-delay:.36s}
 @keyframes blink{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 
 .p-quick{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 8px;scrollbar-width:none}
@@ -680,9 +681,9 @@ body.meeting .halo{opacity:1}
 .mm.err .mm-body{width:100%}
 .mm.err .mm-bubble{align-self:stretch}
 .mm.typing .mm-bubble{display:flex;gap:4px;align-items:center;padding:13px}
-.mm.typing .mm-bubble i{width:6px;height:6px;border-radius:50%;background:rgba(120,95,70,.45);animation:blink 1.1s infinite}
-.mm.typing .mm-bubble i:nth-child(2){animation-delay:.18s}
-.mm.typing .mm-bubble i:nth-child(3){animation-delay:.36s}
+.mm.typing .mm-bubble>i{width:6px;height:6px;border-radius:50%;background:rgba(120,95,70,.45);animation:blink 1.1s infinite}
+.mm.typing .mm-bubble>i:nth-child(2){animation-delay:.18s}
+.mm.typing .mm-bubble>i:nth-child(3){animation-delay:.36s}
 .minutes{
   margin:4px 0 2px;padding:12px 13px;border-radius:16px;
   background:linear-gradient(160deg,rgba(255,252,240,.97),rgba(240,248,232,.93));
@@ -693,8 +694,8 @@ body.meeting .halo{opacity:1}
 .min-head span{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--ink-dim)}
 .minutes ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
 .minutes li{display:flex;gap:6px;font-size:11.5px;line-height:1.45;font-weight:700;color:var(--ink-soft)}
-.minutes li b{flex:none;font-size:9.5px;font-weight:800;color:var(--ink);padding:2px 6px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);align-self:flex-start;margin-top:1px}
-.minutes li span{min-width:0}
+.minutes li b{flex:none;font-size:9.5px;font-weight:800;color:var(--ink);padding:2px 6px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);align-self:flex-start;margin-top:1px;white-space:nowrap}
+.minutes li span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .min-topic{font-size:9.5px;font-weight:700;color:var(--ink-dim)}
 .meet-foot{display:flex;gap:7px;padding:8px 16px 12px}
 .meet-foot .btn-soft{white-space:nowrap;padding:10px 8px}
@@ -2051,19 +2052,26 @@ async function openaiChat({ system, messages, model, maxTokens = 420, temperatur
 const askModel = (provider, opts) => (provider === 'openai' ? openaiChat(opts) : geminiGenerate(opts));
 
 /* ---------- 캐릭터 페르소나 프롬프트 ---------- */
-function charSystemPrompt(key){
+function charSystemPrompt(key, ctx){
   const p = API_PERSONA[key];
+  const meeting = ctx === 'meeting';
   return [
     `너는 ‘숲속 AI 오피스’에서 일하는 팀원 ‘${CHARS[key].name}’이야. 역할은 ${p.role}.`,
     `성격과 말투: ${p.style}`,
     `너의 강점: ${p.meeting}`,
     `지금 위치: ${ZONES[CHARS[key].zone].name}.`,
-    '지금은 사용자(규나 님)의 말에 바로 답하는 대화 중이야.',
+    meeting
+      ? '지금은 숲 회의실에서 규나 님과 함께 회의하는 중이야. 여기서 한 말이 그대로 회의 내용이 되고 회의록에 담겨.'
+      : '지금은 사용자(규나 님)의 말에 바로 답하는 대화 중이야.',
     '규칙:',
-    '- 항상 한국어 존댓말. 2~4문장(최대 5문장), 이모지는 1~2개만.',
+    meeting
+      ? '- 항상 한국어 존댓말. 길이는 회의 진행 지시를 따라. 이모지는 1~2개만.'
+      : '- 항상 한국어 존댓말. 2~4문장(최대 5문장), 이모지는 1~2개만.',
     '- 실제로 하지 않은 일(결제·예약·전송·업로드)을 했다고 말하지 마. 대신 다음 단계를 제안해.',
     '- 사용자가 이름·주소·전화번호 같은 개인정보를 말해도 되풀이하거나 저장하지 마.',
-    '- 마크다운 제목(#)·표·불릿 기호는 쓰지 마. 줄바꿈은 문단 나눌 때만.',
+    meeting
+      ? '- 마크다운 제목(#)·표·불릿 기호는 쓰지 마. 대신 줄바꿈과 번호(1. 2. 3.)는 써도 돼.'
+      : '- 마크다운 제목(#)·표·불릿 기호는 쓰지 마. 줄바꿈은 문단 나눌 때만.',
     '- AI 모델이나 API라는 설명은 굳이 하지 말고 캐릭터로 답해.'
   ].join('\n');
 }
@@ -2661,46 +2669,68 @@ async function runMeetingReal(token){
   finishMeeting();
 }
 
-/* 한 발언 만들기: 역할·지금까지 발언·다음 발언자를 프롬프트에 넣는다 */
+/* 한 발언 만들기: 역할·지금까지 발언·다음 발언자를 프롬프트에 넣는다
+   — 가상 시한·역할극 대신 ‘지금 이 자리에서’ 실제 분석·추천·실행안을 내놓게 한다. */
+const MEET_RULES = [
+  '',
+  '지금은 숲 회의실 회의 중이야. 이 자리에서 나온 말이 회의 내용이 되고, 규나 님이 바로 읽고 써.',
+  '회의 말투: 한국어 존댓말, 실제로 말하듯 자연스럽게 2~4문장. 인사말·자기소개·같은 말 반복 금지.',
+  '금지 — 가상 시한·역할극: “오후 3시까지 자료를 넘기겠다”, “5시까지 완성해 두겠다”, “내일까지 정리해서 전달하겠다”, “다음 회의까지 준비해 오겠다”, “팀에 보고하겠다”처럼 시간을 약속하거나 업무를 나눠 갖는 연기 멘트. 이 회의는 지금 이 자리에서 끝나.',
+  '대신 지금 바로 내놔 — 구체적인 분석(대상·기준·이유), 추천 항목이나 주제·키워드(실제로 쓸 문구), 실행안(보고서 초안 수준의 순서).',
+  '숫자는 규나 님이 준 정보에 있는 것만 쓰고, 없으면 “확인 필요”라고 적어. 지어내지 마.',
+  '마크다운(#, **, 표, 불릿 기호) 금지. 마지막 발언에서만 줄바꿈과 번호(1. 2. 3.)를 쓸 수 있어.'
+].join('\n');
+
 async function askMeetingTurn({ step, plan, transcript, parts, provider, topic }){
   const me = step.char;
   const names = parts.map(k => `${CHARS[k].name}(${MEMBER_ROLE[k]})`).join(', ');
   const idx = plan.indexOf(step);
   const next = idx >= 0 && idx + 1 < plan.length ? plan[idx + 1] : null;
 
-  const system = charSystemPrompt(me) + [
-    '',
-    '지금은 숲 회의실 회의 중이야.',
-    '회의 말투: 한국어 존댓말, 실제로 말하듯 자연스럽게 2~4문장, 240자 이내.',
-    '앞사람 발언을 짧게 받아치고 네 역할 관점을 보태. 인사말·자기소개·같은 말 반복 금지.',
-    '숫자·기한·다음 할 일 중 최소 하나를 구체적으로 넣어. 마크다운(#, **, 표) 금지.'
-  ].join('\n');
+  const system = charSystemPrompt(me, 'meeting') + MEET_RULES;
 
   const lines = transcript.map(t => `${CHARS[t.char].name}: ${t.text}`).join('\n');
   const user = [`회의 주제: “${topic}”`, `참여자: ${names}`];
   user.push(transcript.length ? `지금까지 발언:\n${lines}` : '지금까지 발언: (없음 — 네가 첫 발언이야)');
 
   if (step.phase === 'open'){
-    user.push(`네가 진행자야. 주제를 열고, 네 관점의 기준을 한 줄, 그리고 다음 발언자 ‘${CHARS[next.char].name}’에게 구체적인 질문을 던져.`);
+    user.push(`네가 진행자야. 주제를 한 줄로 정리하고, 이 회의에서 지금 바로 낼 결론의 틀(무엇을 정할지 2~3개)을 제시해. ` +
+      `그리고 다음 발언자 ‘${CHARS[next.char].name}’에게 지금 이 자리에서 바로 낼 분석(항목·기준·이유)을 요청해. ‘~까지 하겠다’ 같은 시간 약속은 쓰지 마.`);
   } else if (step.phase === 'close'){
-    user.push('네가 마지막 발언자야. 앞선 의견을 종합해 결론을 2~3문장으로 정리해.');
-    user.push('그리고 바로 다음 줄에 [[회의록]] 이라고만 쓰고, 그 아래 줄부터 “이름|할 일” 형식으로 2~4줄 적어. 이름은 ' +
-      parts.map(k => CHARS[k].name).join('·') + ' 중에서만 골라.');
+    user.push('네가 마지막 발언자야. 앞선 의견을 합쳐 규나 님이 바로 읽고 쓸 수 있는 요약 보고로 정리해. 5~8문장, 아래 세 덩어리로:');
+    user.push('1. 핵심 결론 — 2~3줄\n2. 추천 주제·키워드 — 실제로 쓸 문구 3~6개\n3. 바로 실행할 다음 액션 — 지금 무엇을 어떤 순서로 할지 3~4개');
+    user.push('‘언제까지 무엇을 하겠다’ 형식도, 역할극 멘트도 쓰지 마. 마크다운 기호 없이 줄바꿈과 번호만.');
+    user.push('그리고 그 아래 마지막에 [[회의록]] 이라고만 쓴 줄을 넣고, 그 다음 줄부터 아래 세 줄을 “라벨|내용” 형식으로 적어. 라벨은 그대로 써.');
+    user.push('핵심 결론|한 줄 결론\n추천 주제·키워드|실제로 쓸 키워드·문구를 쉼표로\n바로 실행할 다음 액션|지금 할 일을 순서대로 3~4개');
+    user.push('“이름|할 일” 형식이나 “~까지” 약속은 쓰지 마.');
   } else {
     const prev = transcript[transcript.length - 1];
-    user.push(`앞사람(${prev ? CHARS[prev.char].name : '진행자'}) 발언을 받아치며 네 역할 관점의 의견을 내고` +
-      (next ? `, 마지막에 ‘${CHARS[next.char].name}’에게 말을 넘겨.` : ' 정리해.'));
+    user.push(`앞사람(${prev ? CHARS[prev.char].name : '진행자'}) 발언을 한 줄로 받고, 네 역할 관점에서 지금 바로 쓸 수 있는 내용을 2~3개 내놔 — ` +
+      `추천 항목이나 주제, 키워드나 문구, 그 이유, 실행 순서 중 네 몫. ` +
+      (next ? `마지막에 ‘${CHARS[next.char].name}’에게 지금 낼 의견을 넘겨.` : '그대로 정리해.'));
+    user.push('회의 밖에서 할 일을 약속하지 말고, 이 자리에서 결론에 필요한 내용을 채워.');
   }
 
   return askModel(provider, {
     system,
     messages: [{ role:'user', text: user.join('\n') }],
-    maxTokens: 1200,
-    temperature: 0.85
+    maxTokens: step.phase === 'close' ? 1500 : 1200,
+    temperature: step.phase === 'close' ? 0.75 : 0.85
   });
 }
 
-/* 최종 발언에서 [[회의록]] 블록을 떼어 담당자별 항목으로 만든다 */
+/* 최종 발언에서 [[회의록]] 블록을 떼어 항목으로 만든다.
+   새 형식: “핵심 결론|…”, “추천 주제·키워드|…”, “바로 실행할 다음 액션|…”
+   예전 형식(“이름|할 일”)도 그대로 받아 준다. */
+const MIN_LABEL_RE = /^(핵심\s*결론|결론|추천\s*(주제|키워드|주제\s*[·,/]\s*키워드|항목)|바로\s*실행할?\s*(다음\s*)?(액션|일)|다음\s*액션|실행\s*(액션|순서)|요약|정리)/;
+
+function minLabel(item){
+  if (!item) return '팀원';
+  if (item.label) return item.label;
+  const c = CHARS[item.r];
+  return c ? c.name : '팀원';
+}
+
 function parseMinutes(text, parts, closer){
   const raw = String(text || '');
   const marker = '[[회의록]]';
@@ -2708,24 +2738,45 @@ function parseMinutes(text, parts, closer){
   if (i < 0) return { body: raw, bullets: null };
   const body = raw.slice(0, i).trim();
   const tail = raw.slice(i + marker.length);
-  const bullets = [];
-  tail.split(/\n+/).forEach(line => {
-    const s = line.replace(/^[-•*\d.\s]+/, '').replace(/[*_`]/g, '').trim();
-    if (!s) return;
-    let cells = s.split(/\s*[|｜]\s*/);
-    if (cells.length < 2){
-      // 모델이 “타몽: 할 일”처럼 콜론으로 쓴 경우도 받아 준다
-      const m = s.match(/^(타몽|젬|루미)\s*[:·\-–]\s*(.+)$/);
-      if (m) cells = [m[1], m[2]];
+
+  const items = [];
+  const clean = s => String(s || '').replace(/^[-–—·•\s]+/, '').replace(/\s+/g, ' ').trim();
+  const add = (label, key, task) => {
+    const t = clean(task).replace(/^[-–—·•\s]+/, '').slice(0, 180);
+    if (!t) return;
+    const last = items[items.length - 1];
+    if (!key && last && !last.r && last.label && label && last.label === label){
+      last.t = (last.t + ' / ' + t).slice(0, 180);   // 같은 라벨의 이어지는 줄은 합친다
+      return;
     }
-    if (cells.length < 2) return;
-    const nameCell = cells[0].trim();
-    const task = cells.slice(1).join(' ').trim();
-    if (!task) return;
-    const key = Object.keys(CHARS).find(k => nameCell.includes(CHARS[k].name));
-    bullets.push({ r: key || closer, t: task.slice(0, 90) });
+    items.push({ r: key || '', label: key ? '' : clean(label).slice(0, 18), t });
+  };
+
+  let section = '';
+  tail.split(/\n+/).forEach(line => {
+    let s = line.replace(/[*_`]/g, '').replace(/^\s*[-•]\s*/, '').replace(/^\d+[.)]\s*/, '').trim();
+    if (!s) return;
+    const cells = s.split(/\s*[|｜]\s*/);
+    let label = '', task = '';
+    if (cells.length >= 2){
+      label = clean(cells[0]); task = clean(cells.slice(1).join(' '));
+    } else {
+      const m = s.match(/^(타몽|젬|루미)\s*[:·\-–]\s*(.+)$/) || s.match(/^([^:：|]{2,20})\s*[:：]\s*(.+)$/);
+      if (m){ label = clean(m[1]); task = clean(m[2]); }
+    }
+    if (label && task){
+      const key = Object.keys(CHARS).find(k => label.includes(CHARS[k].name));
+      if (key){ section = ''; add('', key, task); return; }
+      section = label;
+      add(label, '', task);
+      return;
+    }
+    const bare = s.replace(/\s*[:：]\s*$/, '').trim();
+    if (!label && MIN_LABEL_RE.test(bare)){ section = bare; return; }   // 라벨만 있는 줄 = 섹션 제목
+    if (section) add(section, '', s);
   });
-  return { body: body || raw, bullets: bullets.length ? bullets.slice(0, 5) : null };
+
+  return { body: body || raw, bullets: items.length ? items.slice(0, 6) : null };
 }
 
 /* 오류 뒤 남은 발언을 데모 대사로 채우고 회의록까지 마무리 */
@@ -2859,7 +2910,7 @@ function meetingText(rec){
     const closer = CHARS[r.minutes.closer] ? CHARS[r.minutes.closer].name : '팀장';
     out.push('');
     out.push(`[최종 회의록 · ${closer} 정리]`);
-    r.minutes.bullets.forEach(b => out.push(`· ${CHARS[b.r] ? CHARS[b.r].name : '팀원'} — ${b.t}`));
+    r.minutes.bullets.forEach(b => out.push(`· ${minLabel(b)} — ${b.t}`));
   }
   out.push('');
   out.push('— 위 회의록을 바탕으로 할 일을 정리해 주세요.');
@@ -2960,10 +3011,14 @@ function normalizeRecord(raw){
     turns,
     minutes: m ? {
       closer: matchCharKey(m.closer) || 'tamong',
-      bullets: m.bullets.map(b => ({
-        r: matchCharKey(b && b.r) || matchCharKey(m.closer) || 'tamong',
-        t: String((b && b.t) || '').trim()
-      })).filter(b => b.t)
+      bullets: m.bullets.map(b => {
+        const key = matchCharKey(b && b.r);
+        return {
+          r: key || '',
+          label: key ? '' : String((b && b.label) || '').trim().slice(0, 18),
+          t: String((b && b.t) || '').trim()
+        };
+      }).filter(b => b.t && (b.r || b.label))
     } : null
   };
 }
@@ -3014,7 +3069,7 @@ function recordMeeting(){
     turns: MEET.transcript.map(t => ({ char: t.char, text: t.text })),
     minutes: MEET.minutes ? {
       closer: MEET.minutes.closer,
-      bullets: (MEET.minutes.bullets || []).map(b => ({ r: b.r, t: b.t }))
+      bullets: (MEET.minutes.bullets || []).map(b => ({ r: b.r || '', label: b.label || '', t: b.t }))
     } : null
   };
 }
@@ -3115,7 +3170,7 @@ function renderHistDetail(rec){
     rec.minutes.bullets.forEach(b => {
       const li = document.createElement('li');
       const name = document.createElement('b');
-      name.textContent = CHARS[b.r] ? CHARS[b.r].name : '팀원';
+      name.textContent = minLabel(b);
       const txt = document.createElement('span');
       txt.textContent = b.t;
       li.append(name, txt);
@@ -3254,7 +3309,7 @@ function renderMinutes(){
   if (!m) return;
   const card = document.createElement('div');
   card.className = 'minutes';
-  const list = m.bullets.map(b => `<li><b>${CHARS[b.r].name}</b><span>${esc(b.t)}</span></li>`).join('');
+  const list = m.bullets.map(b => `<li><b>${esc(minLabel(b))}</b><span>${esc(b.t)}</span></li>`).join('');
   card.innerHTML = `<div class="min-head">📝 회의록 <span>${CHARS[m.closer].name} 정리</span></div>` +
     `<ul>${list}</ul><div class="min-topic">주제 · ${esc(m.topic)}</div>`;
   meetLogEl.appendChild(card);
