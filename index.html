@@ -159,43 +159,104 @@ img{display:block;-webkit-user-drag:none;user-select:none}
   transition:opacity .3s;
 }
 .char-hop{position:absolute;inset:0;display:block}
+/* ---------- 통통 튀는 idle ----------
+   겹을 둘로 나눠 굴러가게 한다.
+   · .char-breathe = 앉기(스쿼시) ↔ 점프(스트레치) — 무게감
+   · img           = 실제로 위아래로 통통 튀는 이동 + 살짝 기울기
+   두 겹은 같은 주기(--idle-dur)·같은 시작점(--idle-delay)을 쓰고, 캐릭터마다
+   주기와 파형을 달리해 셋이 같이 리듬을 타지 않게 한다. */
+.char{--idle-dur:2.4s;--idle-delay:0s}
 .char-breathe{
   position:absolute;inset:0;display:block;transform-origin:bottom center;
-  animation:breathe 3.6s ease-in-out infinite;
+  animation:char-squash var(--idle-dur) cubic-bezier(.36,.07,.32,1) var(--idle-delay) infinite;
 }
-.char-breathe img{width:100%;height:100%;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 6px 10px rgba(90,70,50,.16));animation:char-float 4.6s ease-in-out infinite}
-@keyframes breathe{
-  0%,100%{transform:translateY(0) scale(1,1)}
-  50%{transform:translateY(-1.2%) scale(1.012,.985)}
+.char-breathe img{
+  width:100%;height:100%;object-fit:contain;object-position:bottom center;
+  filter:drop-shadow(0 6px 10px rgba(90,70,50,.16));
+  animation:char-hop var(--idle-dur) cubic-bezier(.36,.07,.32,1) var(--idle-delay) infinite;
+  will-change:transform;
 }
-/* idle: 숨쉬기(scale) + 둥실 떠오르며 살짝 기울기 — 캐릭터마다 박자가 다름 */
-@keyframes char-float{
+/* 타몽: 힘찬 통통 두 번 — 2.4s */
+.char[data-char="tamong"]{--idle-dur:2.4s;--idle-delay:-.35s}
+@keyframes char-hop{
   0%,100%{transform:translateY(0) rotate(0deg)}
-  22%{transform:translateY(-2.2%) rotate(-1.5deg)}
-  44%{transform:translateY(-.5%) rotate(.4deg)}
-  68%{transform:translateY(-1.8%) rotate(1.3deg)}
+  6%{transform:translateY(1.4%) rotate(0deg)}
+  18%{transform:translateY(-9.5%) rotate(-2deg)}
+  30%{transform:translateY(-7%) rotate(1.4deg)}
+  42%{transform:translateY(.6%) rotate(0deg)}
+  52%{transform:translateY(0) rotate(0deg)}
+  63%{transform:translateY(-4.4%) rotate(1.2deg)}
+  74%{transform:translateY(0) rotate(0deg)}
+  86%{transform:translateY(-1.8%) rotate(-.8deg)}
+  94%{transform:translateY(0) rotate(0deg)}
 }
-.char[data-char="tamong"] .char-breathe img{animation-duration:4.6s;animation-delay:-.4s}
-.char[data-char="gem"] .char-breathe img{animation-duration:3.9s;animation-delay:-1.6s}
-.char[data-char="lumi"] .char-breathe img{animation-duration:5.3s;animation-delay:-2.7s;animation-name:char-float-lumi}
-@keyframes char-float-lumi{
+@keyframes char-squash{
+  0%,100%{transform:scale(1,1)}
+  6%{transform:scale(1.05,.93)}
+  18%{transform:scale(.95,1.08)}
+  30%{transform:scale(.985,1.03)}
+  42%{transform:scale(1.07,.94)}
+  52%{transform:scale(1,1)}
+  63%{transform:scale(.975,1.035)}
+  74%{transform:scale(1.05,.96)}
+  86%{transform:scale(.995,1.005)}
+}
+/* 젬: 슬라임 젤리처럼 빠르게 세 번 — 1.9s */
+.char[data-char="gem"]{--idle-dur:1.9s;--idle-delay:-1.1s}
+.char[data-char="gem"] .char-breathe img{animation-name:char-hop-gem}
+.char[data-char="gem"] .char-breathe{animation-name:char-squash-gem}
+@keyframes char-hop-gem{
   0%,100%{transform:translateY(0) rotate(0deg)}
-  30%{transform:translateY(-1.6%) rotate(1.6deg)}
-  55%{transform:translateY(-2.4%) rotate(0deg)}
-  78%{transform:translateY(-.7%) rotate(-1.4deg)}
+  10%{transform:translateY(1%) rotate(0deg)}
+  22%{transform:translateY(-8.5%) rotate(1.6deg)}
+  34%{transform:translateY(-3%) rotate(-1deg)}
+  44%{transform:translateY(0) rotate(0deg)}
+  56%{transform:translateY(-5.2%) rotate(-1.4deg)}
+  68%{transform:translateY(0) rotate(0deg)}
+  80%{transform:translateY(-2.2%) rotate(.8deg)}
+  90%{transform:translateY(0) rotate(0deg)}
 }
-/* 이동: 총총 걷는 걸음(작은 통통 튐 네 번 + 좌우 기울기) */
-.char.moving .char-hop{animation:walk 1.15s cubic-bezier(.4,0,.45,1) both}
+@keyframes char-squash-gem{
+  0%,100%{transform:scale(1,1)}
+  10%{transform:scale(1.09,.9)}
+  22%{transform:scale(.92,1.12)}
+  44%{transform:scale(1.1,.9)}
+  56%{transform:scale(.96,1.05)}
+  68%{transform:scale(1.07,.94)}
+  80%{transform:scale(.99,1.01)}
+}
+/* 루미: 달처럼 느긋하게 둥실 — 3.2s */
+.char[data-char="lumi"]{--idle-dur:3.2s;--idle-delay:-2.2s}
+.char[data-char="lumi"] .char-breathe img{animation-name:char-hop-lumi}
+.char[data-char="lumi"] .char-breathe{animation-name:char-squash-lumi}
+@keyframes char-hop-lumi{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  20%{transform:translateY(-6%) rotate(1.6deg)}
+  40%{transform:translateY(-8.2%) rotate(0deg)}
+  58%{transform:translateY(-3%) rotate(-1.4deg)}
+  76%{transform:translateY(-5.4%) rotate(.8deg)}
+  90%{transform:translateY(0) rotate(0deg)}
+}
+@keyframes char-squash-lumi{
+  0%,100%{transform:scale(1,1)}
+  20%{transform:scale(.975,1.03)}
+  40%{transform:scale(.985,1.025)}
+  62%{transform:scale(1.03,.975)}
+  80%{transform:scale(.997,1.005)}
+}
+/* 이동: 총총 뛰어가기(큰 통통 세 번 + 착지 스쿼시 + 좌우 기울기) */
+.char.moving .char-hop{animation:walk 1.15s cubic-bezier(.36,.07,.32,1) both}
 @keyframes walk{
-  0%{transform:translateY(0) rotate(0deg)}
-  12%{transform:translateY(-5%) rotate(-1.8deg)}
-  25%{transform:translateY(0) rotate(1.4deg)}
-  37%{transform:translateY(-4.2%) rotate(-1.4deg)}
-  50%{transform:translateY(0) rotate(1.6deg)}
-  62%{transform:translateY(-3.8%) rotate(-1.2deg)}
-  75%{transform:translateY(0) rotate(1.2deg)}
-  88%{transform:translateY(-2.6%) rotate(-.8deg)}
-  100%{transform:translateY(0) rotate(0deg)}
+  0%{transform:translateY(0) scale(1,1) rotate(0deg)}
+  9%{transform:translateY(-13%) scale(.96,1.07) rotate(-2.6deg)}
+  22%{transform:translateY(0) scale(1.09,.9) rotate(1.8deg)}
+  33%{transform:translateY(-11.5%) scale(.96,1.07) rotate(-2deg)}
+  46%{transform:translateY(0) scale(1.08,.91) rotate(1.5deg)}
+  57%{transform:translateY(-9.5%) scale(.97,1.05) rotate(-1.6deg)}
+  70%{transform:translateY(0) scale(1.06,.93) rotate(1.1deg)}
+  80%{transform:translateY(-6%) scale(.98,1.03) rotate(-.8deg)}
+  91%{transform:translateY(0) scale(1.02,.97) rotate(0deg)}
+  100%{transform:translateY(0) scale(1,1) rotate(0deg)}
 }
 .char.moving .char-shadow{opacity:.78;transform:translateX(-50%) scaleX(1.06)}
 @keyframes hop{
@@ -206,9 +267,15 @@ img{display:block;-webkit-user-drag:none;user-select:none}
   100%{transform:translateY(0)}
 }
 
-/* 이름표 (카메라 배율과 반대로 줄여 화면에서는 또렷하게) */
+/* 이동 중에는 idle 통통을 잠시 멈춰 걷는 리듬이 겹치지 않게 */
+.char.moving .char-breathe img{animation-play-state:paused}
+.char.moving .char-breathe{animation-play-state:paused}
+
+/* 이름표 (카메라 배율과 반대로 줄여 화면에서는 또렷하게)
+   통통 뛸 때 몸이 이름표를 가리지 않게 z-index를 위로 */
 .char-tag{
   position:absolute;left:50%;bottom:calc(100% - 6%);
+  z-index:4;
   transform:translateX(-50%) scale(var(--ts,1));
   transform-origin:bottom center;
   display:flex;align-items:center;gap:4px;
@@ -298,6 +365,7 @@ body.tiny .char-hint{display:none}
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
   font-size:10.5px;font-weight:700;line-height:1.45;color:var(--ink-soft);text-align:center;flex:none;
 }
+.z-hist-go{font-size:19px;font-weight:800;color:#BDA8D6;align-items:center;padding:0 2px}
 
 /* 팀원 독 */
 .dock{
@@ -309,6 +377,10 @@ body.tiny .char-hint{display:none}
   box-shadow:var(--shadow-card),inset 0 0 0 1px rgba(255,255,255,.8);
   z-index:4;
 }
+.dock-team{display:flex;gap:inherit}
+.dock-sep{width:1px;flex:none;align-self:stretch;margin:3px 0;border-radius:1px;background:var(--line-strong)}
+.dock-hist .dock-avatar{font-size:15px;background:linear-gradient(160deg,#F3EBFB,#FCE7EC)}
+.dock-hist .dock-zone{color:#9C86B8}
 .dock-btn{
   display:flex;align-items:center;gap:8px;
   padding:5px 13px 5px 5px;border-radius:var(--r-pill);
@@ -767,6 +839,61 @@ body.api-open .api-scrim{opacity:1;pointer-events:auto}
 body.api-open .toast{bottom:auto;top:calc(var(--bar-h) + 14px);transform:translate(-50%,-6px)}
 body.api-open .toast.show{transform:translate(-50%,0)}
 
+/* ---------- 📜 회의록 내역 ---------- */
+.panel.hist{
+  width:min(436px,calc(100vw - 36px));
+  z-index:22;
+  --acc:#C8A6E0;--acc2:#F2A9BB;--tint:#F3EBFB;
+}
+.panel.hist .p-avatar{font-size:21px;background:linear-gradient(160deg,#F3EBFB,#FCE7EC)}
+.hist-body{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:0 14px 6px;display:flex;flex-direction:column;
+  scrollbar-width:thin;
+}
+.hist-body::-webkit-scrollbar{width:6px}
+.hist-body::-webkit-scrollbar-thumb{background:rgba(140,121,105,.28);border-radius:99px}
+.hist-list{display:flex;flex-direction:column;gap:7px;padding-bottom:4px}
+.hist-list[hidden],.hist-detail[hidden]{display:none}
+.h-empty{
+  margin:14px 2px;padding:18px 14px;border-radius:16px;
+  background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--line);
+  text-align:center;font-size:11.5px;line-height:1.6;font-weight:700;color:var(--ink-dim);
+}
+.h-empty b{display:block;font-size:12.5px;color:var(--ink-soft);margin-bottom:3px}
+.h-item{
+  display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;
+  padding:11px 12px;border-radius:15px;background:rgba(255,255,255,.84);
+  box-shadow:inset 0 0 0 1px var(--line);
+  transition:background .2s,box-shadow .2s,transform .15s;
+}
+.h-item:hover{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line-strong),0 6px 16px rgba(120,95,70,.1)}
+.h-item:active{transform:scale(.99)}
+.h-top{display:flex;align-items:center;gap:6px;font-size:9.8px;font-weight:800;color:var(--ink-dim);letter-spacing:0}
+.h-mode{font-size:8.8px;font-weight:800;padding:1.5px 5px;border-radius:5px;background:#EAF4DF;color:#4F6B3C;box-shadow:inset 0 0 0 1px rgba(143,191,116,.4)}
+.h-mode.demo{background:#F5F0E6;color:#8C7969;box-shadow:inset 0 0 0 1px var(--line)}
+.h-topic{
+  font-size:12.7px;font-weight:800;line-height:1.35;letter-spacing:-.02em;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.h-meta{display:flex;align-items:center;gap:4px;font-size:9.8px;font-weight:700;color:var(--ink-dim)}
+.h-meta img{width:17px;height:17px;border-radius:50%;object-fit:contain;object-position:center bottom;background:#FCE7EC;padding:1px}
+.h-meta .h-go{margin-left:auto;font-weight:800;color:#7E9A67;font-size:10px}
+.hist-detail{display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+.h-d-top{
+  padding:10px 12px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(255,252,240,.96),rgba(243,235,251,.9));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 3px 10px rgba(120,95,70,.08);
+  display:flex;flex-direction:column;gap:4px;
+}
+.h-d-topic{font-size:13px;font-weight:800;line-height:1.35;letter-spacing:-.02em}
+.h-d-log{display:flex;flex-direction:column;gap:8px}
+.h-sec{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--ink-soft);margin:2px 0 -2px}
+.h-sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.hist-foot{display:flex;gap:6px;padding:8px 14px 12px;border-top:1px solid var(--line)}
+.hist-foot .btn-soft{padding:10px 6px;font-size:11.5px;white-space:nowrap}
+.hist-foot .btn-soft[hidden]{display:none}
+
 /* 오류 안내 말풍선 */
 .msg.err .bubble{
   background:#FDEEE9;color:#96534A;
@@ -799,11 +926,11 @@ body.api-open .toast.show{transform:translate(-50%,0)}
   .focus-caption{left:10px;top:10px;padding:7px 11px;font-size:11.5px}
   .focus-caption span{display:none}
   .legend{display:none}
-  .dock{bottom:calc(12px + var(--safe-b));gap:5px;padding:6px}
-  .dock-btn{padding:4px 10px 4px 4px;gap:6px}
-  .dock-avatar{width:26px;height:26px}
-  .dock-name{font-size:11px}
-  .dock-zone{font-size:9px}
+  .dock{bottom:calc(12px + var(--safe-b));gap:4px;padding:5px}
+  .dock-btn{padding:4px 9px 4px 4px;gap:5px}
+  .dock-avatar{width:25px;height:25px}
+  .dock-name{font-size:10.5px}
+  .dock-zone{font-size:8.6px}
   .panel{
     left:0;right:0;top:auto;bottom:0;width:100%;
     height:min(76dvh,620px);
@@ -821,13 +948,20 @@ body.api-open .toast.show{transform:translate(-50%,0)}
   .p-log{max-height:none}
   .toast{bottom:calc(88px + var(--safe-b));font-size:11.5px;max-width:88vw;white-space:normal;text-align:center}
   body.overview .zone-cards{
-    display:flex;flex-direction:column;justify-content:center;gap:9px;
+    display:flex;flex-direction:column;justify-content:center;gap:4px;
     position:absolute;left:12px;right:12px;
     top:calc(var(--strip-bottom, 330px) + 16px);
     bottom:calc(86px + var(--safe-b));
     overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:2px 2px 10px;
+    padding:2px 2px 4px;
   }
+  .z-card{padding:6px 10px;border-radius:14px;gap:8px}
+  .z-emoji{width:30px;height:30px;border-radius:10px;font-size:15px}
+  .z-body b{font-size:12.3px}
+  .z-body span{font-size:9.8px}
+  .z-who img{width:21px;height:21px}
+  .z-hist-go{font-size:17px}
+  .z-tip{padding:7px 9px;margin-top:0;font-size:9.6px;line-height:1.4}
   .stage-cta{right:10px;top:10px;padding:7px 11px;font-size:11.5px}
   .panel.meet{width:100%;height:min(86dvh,720px)}
   .m-avatars img{width:32px;height:32px}
@@ -835,6 +969,25 @@ body.api-open .toast.show{transform:translate(-50%,0)}
   .meet .p-head{padding:20px 14px 8px}
   .meet .p-status{margin:0 14px 9px}
   body.overview .legend{display:none}
+  /* 회의록 내역 시트 */
+  .panel.hist{
+    left:0;right:0;top:auto;bottom:0;width:100%;height:auto;max-height:min(86dvh,720px);
+    border-radius:26px 26px 0 0;
+    transform:translateY(102%);
+    padding-bottom:var(--safe-b);
+    box-shadow:0 -14px 44px rgba(104,82,60,.22),inset 0 0 0 1px rgba(255,255,255,.9);
+  }
+  .panel.hist.open{transform:translateY(0)}
+  .panel.hist::after{
+    content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    width:38px;height:4px;border-radius:99px;background:rgba(120,95,70,.18);
+  }
+  .panel.hist .p-head{padding:20px 14px 8px}
+  .panel.hist .p-status{margin:0 14px 8px}
+  .hist-body{padding:0 12px 6px}
+  .hist-list{gap:6px}
+  .hist-foot{padding:8px 12px calc(10px + var(--safe-b))}
+  body.hist-open .toast{bottom:calc(var(--hist-h, 620px) + 14px)}
 }
 @media (max-width:760px){
   .bar{position:relative}
@@ -920,7 +1073,7 @@ body.api-open .toast.show{transform:translate(-50%,0)}
           <span class="char-shadow" aria-hidden="true"></span>
           <span class="char-tag">타몽 팀장 <b class="t-zone">🪷</b><i aria-hidden="true"></i></span>
           <span class="char-hint">말 걸기 💬</span>
-          <span class="char-hop"><span class="char-breathe" style="animation-delay:-.4s">
+          <span class="char-hop"><span class="char-breathe">
             <img src="assets/tamong.png" alt="연핑크 별 캐릭터 타몽" draggable="false">
           </span></span>
         </span>
@@ -933,7 +1086,7 @@ body.api-open .toast.show{transform:translate(-50%,0)}
           <span class="char-shadow" aria-hidden="true"></span>
           <span class="char-tag">젬 <b class="t-zone">🪷</b><i aria-hidden="true"></i></span>
           <span class="char-hint">말 걸기 💬</span>
-          <span class="char-hop"><span class="char-breathe" style="animation-delay:-1.7s">
+          <span class="char-hop"><span class="char-breathe">
             <img src="assets/gem.png" alt="파스텔 하늘 슬라임 캐릭터 젬" draggable="false">
           </span></span>
         </span>
@@ -946,7 +1099,7 @@ body.api-open .toast.show{transform:translate(-50%,0)}
           <span class="char-shadow" aria-hidden="true"></span>
           <span class="char-tag">루미 <b class="t-zone">🪷</b><i aria-hidden="true"></i></span>
           <span class="char-hint">말 걸기 💬</span>
-          <span class="char-hop"><span class="char-breathe" style="animation-delay:-2.6s">
+          <span class="char-hop"><span class="char-breathe">
             <img src="assets/lumi.png" alt="파스텔 노랑 달 캐릭터 루미" draggable="false">
           </span></span>
         </span>
@@ -980,20 +1133,33 @@ body.api-open .toast.show{transform:translate(-50%,0)}
           <span class="z-body"><b>연못가 · 휴식·간식</b><span>간식 먹고 쉬면서 기다리는 곳</span></span>
           <span class="z-who"></span>
         </button>
-        <p class="z-tip">카드를 누르면 그 구역으로 확대돼요 · 숲 카드를 누르면 회의실이 열려요</p>
+        <button class="z-card z-hist" id="histCard" type="button" aria-haspopup="dialog" aria-controls="histPanel">
+          <span class="z-emoji" style="background:linear-gradient(160deg,#F3EBFB,#FCE7EC)">📜</span>
+          <span class="z-body"><b>회의록 내역</b><span id="histCardSub">지난 회의 대화·정리본 보기</span></span>
+          <span class="z-who z-hist-go" aria-hidden="true">›</span>
+        </button>
+        <p class="z-tip">카드를 누르면 그 구역으로 · 숲 카드는 회의실</p>
       </div>
-      <div class="dock" id="dock" role="group" aria-label="팀원에게 말 걸기">
-        <button class="dock-btn" data-char="tamong" style="--tint:#FCE7EC;--acc:#E58FA1">
-          <span class="dock-avatar"><img src="assets/tamong.png" alt=""></span>
-          <span class="dock-txt"><span class="dock-name">타몽</span><span class="dock-zone">🪴 정원</span></span>
-        </button>
-        <button class="dock-btn" data-char="lumi" style="--tint:#FCF4DC;--acc:#DFC162">
-          <span class="dock-avatar"><img src="assets/lumi.png" alt=""></span>
-          <span class="dock-txt"><span class="dock-name">루미</span><span class="dock-zone">🪷 연못가</span></span>
-        </button>
-        <button class="dock-btn" data-char="gem" style="--tint:#E3F0FB;--acc:#7FB4DE">
-          <span class="dock-avatar"><img src="assets/gem.png" alt=""></span>
-          <span class="dock-txt"><span class="dock-name">젬</span><span class="dock-zone">🌿 숲</span></span>
+      <div class="dock" id="dock" aria-label="팀원·회의록">
+        <div class="dock-team" role="group" aria-label="팀원에게 말 걸기">
+          <button class="dock-btn" data-char="tamong" style="--tint:#FCE7EC;--acc:#E58FA1">
+            <span class="dock-avatar"><img src="assets/tamong.png" alt=""></span>
+            <span class="dock-txt"><span class="dock-name">타몽</span><span class="dock-zone">🪴 정원</span></span>
+          </button>
+          <button class="dock-btn" data-char="lumi" style="--tint:#FCF4DC;--acc:#DFC162">
+            <span class="dock-avatar"><img src="assets/lumi.png" alt=""></span>
+            <span class="dock-txt"><span class="dock-name">루미</span><span class="dock-zone">🪷 연못가</span></span>
+          </button>
+          <button class="dock-btn" data-char="gem" style="--tint:#E3F0FB;--acc:#7FB4DE">
+            <span class="dock-avatar"><img src="assets/gem.png" alt=""></span>
+            <span class="dock-txt"><span class="dock-name">젬</span><span class="dock-zone">🌿 숲</span></span>
+          </button>
+        </div>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button class="dock-btn dock-hist" id="histBtn" type="button" style="--tint:#F3EBFB;--acc:#C8A6E0"
+                aria-haspopup="dialog" aria-controls="histPanel" aria-label="회의록 내역 열기">
+          <span class="dock-avatar" aria-hidden="true">📜</span>
+          <span class="dock-txt"><span class="dock-name">회의록</span><span class="dock-zone" id="histCount">0건</span></span>
         </button>
       </div>
     </div>
@@ -1152,6 +1318,30 @@ body.api-open .toast.show{transform:translate(-50%,0)}
     <p class="api-test" id="apiTestMsg" aria-live="polite">키를 넣고 <b>키 저장</b>을 누르면 바로 실제 AI로 대화해요.</p>
   </div>
 </aside>
+<aside class="panel hist" id="histPanel" role="dialog" aria-modal="false" aria-labelledby="histTitle">
+  <div class="p-head">
+    <div class="p-avatar" aria-hidden="true">📜</div>
+    <div class="p-id">
+      <h2 id="histTitle">회의록 내역</h2>
+      <p id="histSub">아직 저장된 회의록이 없어요</p>
+    </div>
+    <button class="p-close" id="histClose" aria-label="회의록 내역 닫기">✕</button>
+  </div>
+  <div class="p-status">
+    <span class="live" aria-hidden="true"></span>
+    <span id="histStatus">회의가 끝나면 대화·정리본을 자동으로 저장해요 (이 기기에만)</span>
+  </div>
+  <div class="hist-body" id="histBody">
+    <div class="hist-list" id="histList"></div>
+    <div class="hist-detail" id="histDetail" hidden></div>
+  </div>
+  <div class="hist-foot" id="histFoot">
+    <button class="btn-soft" id="histBack" type="button" hidden>← 목록</button>
+    <button class="btn-soft" id="histCopy" type="button" hidden>📋 회의 복사</button>
+    <button class="btn-soft" id="histDelete" type="button" hidden>🗑 삭제</button>
+    <button class="btn-soft" id="histClear" type="button">🧹 전체 비우기</button>
+  </div>
+</aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="padding:20px">이 프로토타입은 자바스크립트가 필요해요.</noscript>
@@ -1303,6 +1493,20 @@ const meetCtaEl     = document.getElementById('meetCta');
 const pActsEl       = document.getElementById('pActs');
 const pNoteEl       = document.getElementById('pNote');
 const meetModeEl    = document.getElementById('meetMode');
+
+/* 📜 회의록 내역 */
+const histPanelEl   = document.getElementById('histPanel');
+const histBodyEl    = document.getElementById('histBody');
+const histListEl    = document.getElementById('histList');
+const histDetailEl  = document.getElementById('histDetail');
+const histSubEl     = document.getElementById('histSub');
+const histBtnEl     = document.getElementById('histBtn');
+const histCountEl   = document.getElementById('histCount');
+const histCardSubEl = document.getElementById('histCardSub');
+const histBackBtn   = document.getElementById('histBack');
+const histCopyBtn   = document.getElementById('histCopy');
+const histDeleteBtn = document.getElementById('histDelete');
+const histClearBtn  = document.getElementById('histClear');
 
 /* API 설정 */
 const apiPanelEl    = document.getElementById('apiPanel');
@@ -1587,6 +1791,7 @@ function renderQuick(){
 
 function openChar(key){
   if (meetEl.classList.contains('open')) closeMeeting();
+  if (histPanelEl.classList.contains('open')) closeHistory();
   const c = CHARS[key];
   panelChar = key;
   panelEl.dataset.char = key;
@@ -1940,6 +2145,7 @@ function paintApiForm(){
 
 function openApi(){
   if (panelEl.classList.contains('open')) closePanel(true);
+  if (histPanelEl.classList.contains('open')) closeHistory();
   paintApiForm();
   apiPanelEl.classList.add('open');
   document.body.classList.add('api-open');
@@ -2149,7 +2355,8 @@ const MEMBER_ORDER = ['tamong', 'gem', 'lumi'];
 const MEMBER_ROLE = { tamong:'총괄·정리', gem:'리서치·시각화', lumi:'기획·아이디어' };
 const members = new Set(MEMBER_ORDER);
 const MEET = { active:false, done:false, topicTxt:'', participants:[], turns:[], minutes:null, token:0,
-               mode:'demo', providers:{}, step:'' };
+               mode:'demo', providers:{}, step:'',
+               transcript:[], at:0, saved:false };   // transcript = 화면에 나간 발언 원본, at = 회의 시작 시각
 
 const TOPIC_IDEAS = [
   '이번 주 체험단 우선순위 정하기',
@@ -2328,6 +2535,7 @@ function showSetup(){
 
 function openMeeting(opts = {}){
   if (panelEl.classList.contains('open')) closePanel(true);
+  if (histPanelEl.classList.contains('open')) closeHistory();
   meetEl.classList.add('open');
   if (isMobile()) document.body.classList.add('panel-open-mobile');
   renderMembers();
@@ -2350,12 +2558,13 @@ function startMeeting(raw){
 
   const parts = MEMBER_ORDER.filter(k => members.has(k));
   const built = buildMeeting(topic, parts);
-  MEET.active = true; MEET.done = false; MEET.token++;
+  MEET.active = true; MEET.done = false; MEET.saved = false; MEET.token++;
   MEET.topicTxt = topic; MEET.participants = parts;
   MEET.turns = built.turns; MEET.minutes = built.minutes;
   MEET.providers = providersForMeeting(parts);
   MEET.mode = Object.keys(MEET.providers).length ? 'real' : 'demo';
   MEET.step = '';
+  MEET.transcript = []; MEET.at = Date.now();
 
   clearPondReturn();
   meetSetupEl.hidden = true;
@@ -2394,7 +2603,7 @@ async function runMeetingReal(token){
   MEET.turns = plan.map(p => ({ char: p.char, text: '' }));
 
   const fallback = buildMeeting(MEET.topicTxt, parts);
-  const transcript = [];
+  const transcript = MEET.transcript;
   let minutes = null;
 
   for (let i = 0; i < plan.length; i++){
@@ -2530,6 +2739,7 @@ async function runDemoTurns(token, built, fromIdx, parts){
     if (token !== MEET.token || !MEET.active) return;
     hideMeetTyping();
     meetBubble(t.char, t.text, { demo: true });
+    MEET.transcript.push({ char: t.char, text: t.text });
     clearSays();
     sayChar(t.char, t.text, 2600);
   }
@@ -2549,6 +2759,7 @@ async function runMeetingDemo(token){
     if (token !== MEET.token || !MEET.active) return;
     hideMeetTyping();
     meetBubble(turn.char, turn.text);
+    MEET.transcript.push({ char: turn.char, text: turn.text });
     clearSays();
     sayChar(turn.char, turn.text, 2800);
   }
@@ -2613,39 +2824,57 @@ function schedulePondReturn(keys, ms){
 
 /* ---------- 회의 내용·결과 복사 ---------- */
 function two(n){ return String(n).padStart(2, '0'); }
-function nowStamp(){
-  const d = new Date();
+function stampOf(ts){
+  const d = new Date(Number(ts) || Date.now());
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
 }
+function shortWhen(ts){
+  const d = new Date(Number(ts) || Date.now());
+  const n = new Date();
+  const hm = `${two(d.getHours())}:${two(d.getMinutes())}`;
+  const sameDay = d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  if (sameDay) return `오늘 ${hm}`;
+  const y = new Date(n.getTime() - 86400000);
+  if (d.getFullYear() === y.getFullYear() && d.getMonth() === y.getMonth() && d.getDate() === y.getDate()) return `어제 ${hm}`;
+  if (d.getFullYear() !== n.getFullYear()) return `${d.getFullYear()}.${two(d.getMonth()+1)}.${two(d.getDate())}`;
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${hm}`;
+}
 
-/* 회의록 카드의 주제·발언 전문·최종 할 일을 붙여넣기 좋은 텍스트로 정리 */
-function meetingTranscript(){
-  const m = MEET.minutes;
+/* 회의 하나(또는 저장된 기록)의 주제·발언 전문·최종 할 일을 붙여넣기 좋은 텍스트로 정리 */
+function meetingText(rec){
+  const r = rec || {};
   const out = ['🌿 숲속 AI 오피스 · 회의 내용과 결과'];
-  out.push(`[주제] ${MEET.topicTxt || (m && m.topic) || '-'}`);
-  out.push(`[일시] ${nowStamp()}`);
-  const parts = MEET.participants.length ? MEET.participants : Object.keys(CHARS);
-  out.push(`[참여] ${parts.map(k => CHARS[k].name).join(' · ')}`);
+  out.push(`[주제] ${r.topic || '-'}`);
+  out.push(`[일시] ${stampOf(r.at)}`);
+  const parts = (r.participants && r.participants.length) ? r.participants : Object.keys(CHARS);
+  out.push(`[참여] ${parts.map(k => (CHARS[k] ? CHARS[k].name : k)).join(' · ')}`);
   out.push('');
   out.push('[발언]');
-  meetLogEl.querySelectorAll('.mm').forEach(row => {
-    if (row.classList.contains('typing') || row.classList.contains('err')) return;
-    if (row.classList.contains('me')) return;   // 주제 줄은 [주제]에 이미 있음
-    const who = (row.querySelector('.mm-who') || {}).textContent || '';
-    const bub = (row.querySelector('.mm-bubble') || {}).textContent || '';
-    const text = bub.trim();
+  (r.turns || []).forEach(t => {
+    const text = String(t.text || '').trim();
     if (!text) return;
-    const name = who.trim().split(/\s+/)[0] || '발언자';
-    out.push(`${name}: ${text}`);
+    out.push(`${CHARS[t.char] ? CHARS[t.char].name : '발언자'}: ${text}`);
   });
-  if (m && m.bullets && m.bullets.length){
+  if (r.minutes && r.minutes.bullets && r.minutes.bullets.length){
+    const closer = CHARS[r.minutes.closer] ? CHARS[r.minutes.closer].name : '팀장';
     out.push('');
-    out.push(`[최종 회의록 · ${CHARS[m.closer].name} 정리]`);
-    m.bullets.forEach(b => out.push(`· ${CHARS[b.r].name} — ${b.t}`));
+    out.push(`[최종 회의록 · ${closer} 정리]`);
+    r.minutes.bullets.forEach(b => out.push(`· ${CHARS[b.r] ? CHARS[b.r].name : '팀원'} — ${b.t}`));
   }
   out.push('');
   out.push('— 위 회의록을 바탕으로 할 일을 정리해 주세요.');
   return out.join('\n');
+}
+
+/* 지금 막 끝난 회의의 복사문 */
+function meetingTranscript(){
+  return meetingText({
+    topic: MEET.topicTxt || (MEET.minutes && MEET.minutes.topic) || '-',
+    at: MEET.at || Date.now(),
+    participants: MEET.participants.length ? MEET.participants : Object.keys(CHARS),
+    turns: MEET.transcript,
+    minutes: MEET.minutes
+  });
 }
 
 /* iOS Safari 포함 복사 (clipboard API → textarea + execCommand 폴백) */
@@ -2683,6 +2912,335 @@ async function copyMeetingToChat(){
   return okCopy;
 }
 
+/* ============================================================
+   5-C. 📜 회의록 내역 — 끝난 회의의 대화·정리본을 이 기기에 쌓아 둔다
+   · 끝날 때마다 {시각, 주제, 참여, 전체 대화, 정리본} 한 건을 localStorage에 저장
+   · 키가 없어 도는 데모 회의도 똑같이 저장된다
+   ============================================================ */
+const HIST_STORE  = 'forest-ai-office.meetings.v1';
+const HIST_LEGACY = ['forest-ai-office.history.v1', 'forest-ai-office.meetings'];
+const HIST_MAX = 50;                 // 최근 50건만 남긴다
+let HIST = [];                       // 최신순
+let histOpenId = null;               // 상세로 보고 있는 기록 id
+let histPendingDel = 0;              // 두 번 눌러 지우기
+let histPendingClear = 0;
+let histClearTimer = 0;
+
+function matchCharKey(v){
+  if (!v) return null;
+  const s = String(v).trim();
+  if (CHARS[s]) return s;
+  return Object.keys(CHARS).find(k => s === CHARS[k].name || s === CHARS[k].tag || s === MEMBER_ROLE[k]) || null;
+}
+
+/* 저장된/새 기록을 화면이 믿을 수 있는 모양으로 맞춘다 */
+function normalizeRecord(raw){
+  if (!raw || typeof raw !== 'object') return null;
+  const turns = (Array.isArray(raw.turns) ? raw.turns : [])
+    .map(t => {
+      const key = matchCharKey(t && (t.char || t.name));
+      const text = String((t && t.text) || '').trim();
+      return key && text ? { char: key, text } : null;
+    })
+    .filter(Boolean);
+  const topic = String(raw.topic || (raw.minutes && raw.minutes.topic) || '').trim();
+  if (!topic && !turns.length) return null;
+  let at = Number(raw.at);
+  if (!at && raw.at) at = Date.parse(raw.at) || 0;
+  if (!at) at = Date.now();
+  const parts = (Array.isArray(raw.participants) ? raw.participants : [])
+    .map(matchCharKey).filter(Boolean);
+  const m = (raw.minutes && Array.isArray(raw.minutes.bullets)) ? raw.minutes : null;
+  return {
+    id: String(raw.id || ('mt-' + at + '-' + Math.random().toString(36).slice(2, 7))),
+    at,
+    topic: topic || '이름 없는 회의',
+    participants: parts.length ? parts : MEMBER_ORDER.filter(k => turns.some(t => t.char === k)),
+    mode: raw.mode === 'real' ? 'real' : 'demo',
+    turns,
+    minutes: m ? {
+      closer: matchCharKey(m.closer) || 'tamong',
+      bullets: m.bullets.map(b => ({
+        r: matchCharKey(b && b.r) || matchCharKey(m.closer) || 'tamong',
+        t: String((b && b.t) || '').trim()
+      })).filter(b => b.t)
+    } : null
+  };
+}
+
+function loadHistory(){
+  HIST = [];
+  let raw = null;
+  try{
+    raw = localStorage.getItem(HIST_STORE);
+    if (!raw){
+      for (const k of HIST_LEGACY){
+        raw = localStorage.getItem(k);
+        if (raw) break;
+      }
+    }
+  }catch(e){ raw = null; }
+  if (raw){
+    try{
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) HIST = arr.map(normalizeRecord).filter(Boolean).slice(0, HIST_MAX);
+    }catch(e){ HIST = []; }
+  }
+  renderHistBadge();
+  return HIST.length;
+}
+
+function persistHistory(){
+  try{ localStorage.setItem(HIST_STORE, JSON.stringify(HIST)); return true; }
+  catch(e){ return false; }
+}
+
+function renderHistBadge(){
+  if (histCountEl) histCountEl.textContent = HIST.length ? HIST.length + '건' : '0건';
+  if (histCardSubEl) histCardSubEl.textContent = HIST.length
+    ? `지난 회의 ${HIST.length}건 · 대화·정리본 보기`
+    : '지난 회의 대화·정리본 보기';
+}
+
+/* 지금 막 끝난 회의를 기록 한 건으로 */
+function recordMeeting(){
+  const at = MEET.at || Date.now();
+  return {
+    id: 'mt-' + at + '-' + Math.random().toString(36).slice(2, 7),
+    at,
+    topic: MEET.topicTxt || (MEET.minutes && MEET.minutes.topic) || '이름 없는 회의',
+    participants: (MEET.participants.length ? MEET.participants : MEMBER_ORDER).slice(),
+    mode: MEET.mode === 'real' ? 'real' : 'demo',
+    turns: MEET.transcript.map(t => ({ char: t.char, text: t.text })),
+    minutes: MEET.minutes ? {
+      closer: MEET.minutes.closer,
+      bullets: (MEET.minutes.bullets || []).map(b => ({ r: b.r, t: b.t }))
+    } : null
+  };
+}
+
+function saveMeetingRecord(rec){
+  const clean = normalizeRecord(rec);
+  if (!clean) return false;
+  HIST = [clean, ...HIST.filter(r => r.id !== clean.id)].slice(0, HIST_MAX);
+  const okSave = persistHistory();
+  renderHistBadge();
+  if (!okSave) showToast('⚠️ 저장 공간이 부족해 이번 화면에만 남겼어요', 3400);
+  return okSave;
+}
+
+function histTurnsLabel(rec){
+  const n = rec.turns.length;
+  const m = rec.minutes ? rec.minutes.bullets.length : 0;
+  return `발언 ${n}개` + (m ? ` · 정리 ${m}건` : '');
+}
+
+function renderHistList(){
+  histSubEl.textContent = HIST.length
+    ? `지난 회의 ${HIST.length}건 · 눌러서 대화·정리본 보기`
+    : '아직 저장된 회의록이 없어요';
+  histListEl.innerHTML = '';
+  if (!HIST.length){
+    const empty = document.createElement('div');
+    empty.className = 'h-empty';
+    empty.innerHTML = '<b>아직 회의록이 없어요</b>숲 회의실에서 회의를 마치면<br>대화 내용과 정리본이 여기에 쌓여요';
+    histListEl.appendChild(empty);
+    return;
+  }
+  HIST.forEach(rec => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'h-item';
+    b.dataset.id = rec.id;
+    const avatars = rec.participants.slice(0, 3)
+      .map(k => `<img src="${CHARS[k].img}" alt="${CHARS[k].name}" title="${CHARS[k].name}">`).join('');
+    b.innerHTML =
+      `<span class="h-top">${shortWhen(rec.at)}` +
+        `<span class="h-mode${rec.mode === 'real' ? '' : ' demo'}">${rec.mode === 'real' ? '실제 AI' : '데모'}</span></span>` +
+      `<span class="h-topic">${esc(rec.topic)}</span>` +
+      `<span class="h-meta">${avatars}<span>${histTurnsLabel(rec)}</span><span class="h-go">보기 →</span></span>`;
+    histListEl.appendChild(b);
+  });
+}
+
+/* 상세 — 전체 대화 + 최종 정리본 */
+function renderHistDetail(rec){
+  if (!rec) return;
+  const avatars = rec.participants
+    .map(k => `<img src="${CHARS[k].img}" alt="${CHARS[k].name}" title="${CHARS[k].name}">`).join('');
+  histDetailEl.innerHTML =
+    `<div class="h-d-top">` +
+      `<span class="h-top">${stampOf(rec.at)}` +
+        `<span class="h-mode${rec.mode === 'real' ? '' : ' demo'}">${rec.mode === 'real' ? '실제 AI' : '데모'}</span></span>` +
+      `<b class="h-d-topic">${esc(rec.topic)}</b>` +
+      `<span class="h-meta">${avatars}<span>${rec.participants.map(k => CHARS[k].name).join(' · ')}</span></span>` +
+    `</div>`;
+
+  const sec = document.createElement('div');
+  sec.className = 'h-sec';
+  sec.textContent = `💬 회의 대화 ${rec.turns.length}개`;
+  histDetailEl.appendChild(sec);
+
+  const logWrap = document.createElement('div');
+  logWrap.className = 'h-d-log';
+  rec.turns.forEach(t => {
+    const c = CHARS[t.char];
+    if (!c) return;
+    const row = document.createElement('div');
+    row.className = 'mm';
+    row.dataset.char = t.char;
+    row.innerHTML = `<span class="mm-av"><img src="${c.img}" alt=""></span>` +
+      `<span class="mm-body"><span class="mm-who">${c.name} <i>${MEMBER_ROLE[t.char] || ''}</i></span><span class="mm-bubble"></span></span>`;
+    row.querySelector('.mm-bubble').textContent = t.text;
+    logWrap.appendChild(row);
+  });
+  histDetailEl.appendChild(logWrap);
+
+  if (rec.minutes && rec.minutes.bullets.length){
+    const sec2 = document.createElement('div');
+    sec2.className = 'h-sec';
+    sec2.textContent = '📝 최종 정리본';
+    histDetailEl.appendChild(sec2);
+
+    const card = document.createElement('div');
+    card.className = 'minutes';
+    const head = document.createElement('div');
+    head.className = 'min-head';
+    head.textContent = '📝 회의록 ';
+    const who = document.createElement('span');
+    who.textContent = `${CHARS[rec.minutes.closer] ? CHARS[rec.minutes.closer].name : '팀장'} 정리`;
+    head.appendChild(who);
+    card.appendChild(head);
+    const ul = document.createElement('ul');
+    rec.minutes.bullets.forEach(b => {
+      const li = document.createElement('li');
+      const name = document.createElement('b');
+      name.textContent = CHARS[b.r] ? CHARS[b.r].name : '팀원';
+      const txt = document.createElement('span');
+      txt.textContent = b.t;
+      li.append(name, txt);
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    histDetailEl.appendChild(card);
+  }
+}
+
+function showHistList(){
+  histOpenId = null;
+  histPendingDel = 0;
+  histListEl.hidden = false;
+  histDetailEl.hidden = true;
+  histDetailEl.innerHTML = '';
+  histBackBtn.hidden = true;
+  histCopyBtn.hidden = true;
+  histDeleteBtn.hidden = true;
+  histDeleteBtn.textContent = '🗑 삭제';
+  histClearBtn.hidden = false;
+  histPendingClear = 0;
+  histClearBtn.textContent = '🧹 전체 비우기';
+  renderHistList();
+  if (histBodyEl) histBodyEl.scrollTop = 0;
+  measureHist();
+}
+
+/* 모바일 시트는 내용 높이에 맞춰지므로 토스트를 시트 위로 올린다 */
+function measureHist(){
+  if (!isMobile()) return;
+  requestAnimationFrame(() => {
+    const h = histPanelEl.offsetHeight || 0;
+    if (h) document.documentElement.style.setProperty('--hist-h', h + 'px');
+  });
+}
+
+function openHistItem(id){
+  const rec = HIST.find(r => r.id === id);
+  if (!rec) return false;
+  histOpenId = id;
+  histPendingDel = 0;
+  renderHistDetail(rec);
+  histListEl.hidden = true;
+  histDetailEl.hidden = false;
+  histBackBtn.hidden = false;
+  histCopyBtn.hidden = false;
+  histDeleteBtn.hidden = false;
+  histDeleteBtn.textContent = '🗑 삭제';
+  histClearBtn.hidden = true;
+  histSubEl.textContent = `${shortWhen(rec.at)} 회의`;
+  if (histBodyEl) histBodyEl.scrollTop = 0;
+  measureHist();
+  return true;
+}
+
+function openHistory(id){
+  if (MEET.active){
+    showToast('회의가 끝나야 내역을 열 수 있어요 · 지금은 회의 중이에요', 2800);
+    return false;
+  }
+  if (panelEl.classList.contains('open')) closePanel(true);
+  if (meetEl.classList.contains('open')) closeMeeting();
+  if (document.body.classList.contains('api-open')) closeApi();
+  histPanelEl.classList.add('open');
+  histBtnEl.classList.add('on');
+  if (isMobile()){
+    document.body.classList.add('panel-open-mobile');
+    document.body.classList.add('hist-open');
+  }
+  showHistList();
+  if (id) openHistItem(id);
+  measureHist();
+  return true;
+}
+
+function closeHistory(){
+  histPanelEl.classList.remove('open');
+  histBtnEl.classList.remove('on');
+  document.body.classList.remove('hist-open');
+  if (!panelEl.classList.contains('open') && !meetEl.classList.contains('open')){
+    document.body.classList.remove('panel-open-mobile');
+  }
+  histOpenId = null;
+  histPendingDel = 0;
+  histPendingClear = 0;
+  clearTimeout(histClearTimer);
+}
+
+function deleteHistItem(id){
+  const i = HIST.findIndex(r => r.id === id);
+  if (i < 0) return false;
+  const rec = HIST[i];
+  HIST.splice(i, 1);
+  persistHistory();
+  renderHistBadge();
+  showHistList();
+  showToast(`🗑 ‘${(rec.topic || '회의').slice(0, 16)}’ 기록을 지웠어요`, 2600);
+  return true;
+}
+
+function clearHistory(){
+  if (!HIST.length) return false;
+  const n = HIST.length;
+  HIST = [];
+  try{
+    localStorage.removeItem(HIST_STORE);
+    HIST_LEGACY.forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+  }catch(e){}
+  renderHistBadge();
+  showHistList();
+  showToast(`🧹 회의록 ${n}건을 모두 비웠어요`, 2800);
+  return true;
+}
+
+async function copyHistRecord(){
+  const rec = HIST.find(r => r.id === histOpenId);
+  if (!rec) return false;
+  const okCopy = await copyText(meetingText(rec));
+  showToast(okCopy
+    ? '📋 회의 내용과 결과를 복사했어요! 피클 채팅창에 붙여넣어 주세요'
+    : '⚠️ 복사를 못 했어요 — 회의록을 길게 눌러 복사해 주세요', 3600);
+  return okCopy;
+}
+
 function appendMeetMe(topic){
   const row = document.createElement('div');
   row.className = 'mm me';
@@ -2704,25 +3262,32 @@ function renderMinutes(){
 }
 
 function finishMeeting(){
+  if (MEET.done) return;                 // 같은 회의가 두 번 마무리되지 않게
   MEET.active = false; MEET.done = true;
   hideMeetTyping();
   clearSays();
   meetFootEl.hidden = false;
   meetStatusEl.innerHTML = '✅ 회의 끝 · 아래에 회의록을 정리했어요';
   renderMinutes();
+  // 회의 기록(시각·주제·참여·전체 대화·정리본)을 이 기기에 쌓아 둔다
+  if (!MEET.saved){
+    MEET.saved = true;
+    saveMeetingRecord(recordMeeting());
+  }
   // 회의가 끝나면 잠시 뒤 연못가로 돌아가 쉰다
   schedulePondReturn(MEET.participants.slice(), 10000);
   if (!(isMobile() && meetEl.classList.contains('open'))){
-    showToast('🌿 회의가 끝났어요 — 회의록을 회의실에 남겼어요', 3200);
+    showToast('🌿 회의가 끝났어요 — 회의록과 대화는 📜 회의록 내역에 저장했어요', 3600);
   }
 }
 
 function resetMeeting(){
   const was = MEET.participants.slice();
   MEET.token++;
-  MEET.active = false; MEET.done = false;
+  MEET.active = false; MEET.done = false; MEET.saved = false;
   MEET.turns = []; MEET.minutes = null; MEET.participants = []; MEET.topicTxt = '';
   MEET.providers = {}; MEET.mode = 'demo'; MEET.step = '';
+  MEET.transcript = []; MEET.at = 0;
   hideMeetTyping();
   clearSays();
   showSetup();
@@ -2808,14 +3373,17 @@ document.querySelectorAll('.char').forEach(el => {
 
 dockEl.addEventListener('click', e => {
   const b = e.target.closest('.dock-btn');
-  if (b) openChar(b.dataset.char);
+  if (!b) return;
+  if (b.id === 'histBtn') return;   // 회의록 버튼은 자체 리스너가 토글로 처리
+  if (b.dataset.char) openChar(b.dataset.char);
 });
 
 document.getElementById('zoneCards').addEventListener('click', e => {
   const b = e.target.closest('.z-card');
   if (!b) return;
+  if (b.id === 'histCard'){ openHistory(); return; }               // 회의록 내역 카드
   if (b.dataset.zone === 'forest'){ openMeeting(); return; }   // 숲 카드 = 회의실
-  setFocus(b.dataset.zone);
+  if (b.dataset.zone) setFocus(b.dataset.zone);
 });
 
 // 캐릭터 대화창의 구역 이동 (정원=업무 / 숲=회의실 / 연못가=휴식)
@@ -2889,15 +3457,70 @@ meetMembersEl.addEventListener('click', e => {
 });
 meetEl.addEventListener('click', e => e.stopPropagation());
 
+// 회의록 내역
+histPanelEl.addEventListener('click', e => e.stopPropagation());
+histBtnEl.addEventListener('click', () => {
+  if (histPanelEl.classList.contains('open')) closeHistory();
+  else openHistory();
+});
+document.getElementById('histClose').addEventListener('click', closeHistory);
+histBackBtn.addEventListener('click', showHistList);
+histCopyBtn.addEventListener('click', () => { copyHistRecord(); });
+histListEl.addEventListener('click', e => {
+  const b = e.target.closest('.h-item');
+  if (b && b.dataset.id) openHistItem(b.dataset.id);
+});
+histDeleteBtn.addEventListener('click', () => {
+  if (!histOpenId) return;
+  if (!histPendingDel){
+    histPendingDel = 1;
+    histDeleteBtn.textContent = '정말 삭제할까요?';
+    clearTimeout(histDeleteBtn._t);
+    histDeleteBtn._t = setTimeout(() => {
+      if (histPendingDel === 1 && histOpenId){
+        histPendingDel = 0;
+        histDeleteBtn.textContent = '🗑 삭제';
+      }
+    }, 3200);
+    return;
+  }
+  histPendingDel = 0;
+  deleteHistItem(histOpenId);
+});
+histClearBtn.addEventListener('click', () => {
+  if (!HIST.length){
+    showToast('비울 회의록이 없어요', 2200);
+    return;
+  }
+  if (!histPendingClear){
+    histPendingClear = 1;
+    histClearBtn.textContent = `정말 ${HIST.length}건 모두 지울까요?`;
+    clearTimeout(histClearTimer);
+    histClearTimer = setTimeout(() => {
+      if (histPendingClear === 1){
+        histPendingClear = 0;
+        histClearBtn.textContent = '🧹 전체 비우기';
+      }
+    }, 3400);
+    return;
+  }
+  clearTimeout(histClearTimer);
+  histPendingClear = 0;
+  histClearBtn.textContent = '🧹 전체 비우기';
+  clearHistory();
+});
+
 scrimEl.addEventListener('click', () => {
   if (panelEl.classList.contains('open')) closePanel();
   if (meetEl.classList.contains('open')) closeMeeting();
+  if (histPanelEl.classList.contains('open')) closeHistory();
 });
 panelEl.addEventListener('click', e => e.stopPropagation());
 
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (document.body.classList.contains('api-open')){ closeApi(); return; }
+  if (histPanelEl.classList.contains('open')){ closeHistory(); return; }
   if (meetEl.classList.contains('open')) closeMeeting();
   if (panelEl.classList.contains('open')) closePanel();
 });
@@ -2930,6 +3553,7 @@ renderTopics();
 renderMembers();
 loadCfg();
 renderApiBadge();
+loadHistory();
 cam = targetCam('all');
 paintCam();
 
@@ -2954,6 +3578,16 @@ window.OFFICE = {
       realSpeakers: Object.keys(MEET.providers)
     },
     selectedMembers: MEMBER_ORDER.filter(k => members.has(k)),
+    history: {
+      count: HIST.length,
+      open: histPanelEl.classList.contains('open'),
+      view: histOpenId ? 'detail' : 'list',
+      id: histOpenId,
+      items: HIST.map(r => ({
+        id: r.id, topic: r.topic, at: r.at, mode: r.mode,
+        turns: r.turns.length, bullets: r.minutes ? r.minutes.bullets.length : 0
+      }))
+    },
     api: {
       mode: apiMode(), gemini: hasGemini(), openai: hasOpenAI(),
       lumiFallback: !!CFG.lumiFallback,
@@ -2966,7 +3600,10 @@ window.OFFICE = {
   openMeeting, startMeeting, closeMeeting, resetMeeting, buildMeeting, cleanTopic,
   openApiSettings: openApi, closeApiSettings: closeApi,
   saveApiSettings, clearApiSettings, testApiConnection,
-  copyMeetingToChat, meetingTranscript,
+  copyMeetingToChat, meetingTranscript, meetingText,
+  openHistory, closeHistory, openHistItem, showHistList, deleteHistItem, clearHistory, copyHistRecord,
+  get history(){ return HIST.slice(); },
+  loadHistory, saveMeetingRecord, normalizeRecord,
   moveAll(zoneKey){ clearPondReturn(); Object.keys(CHARS).forEach(k => moveTo(k, zoneKey, { silent:true })); },
   askModel, geminiGenerate, openaiChat, parseMinutes,
   resetChats(){ Object.keys(CHARS).forEach(k => { CHARS[k].msgs.length = 0; }); if (panelChar) renderMessages(); }
